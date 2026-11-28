@@ -25,7 +25,9 @@ for w in idx['wings']:
                 if f and f.get('src', '').startswith('http') and not f.get('credit'): problems.append(f"{sc['id']}:{b['id']} external figure without credit")
                 if f and not f.get('src', '').startswith('http') and not (root.parent / f['src']).exists(): problems.append(f"{sc['id']}:{b['id']} missing file {f['src']}")
                 q = b.get('quote')
-                if q and not all(q.get(k) for k in ('la', 'en', 'en_src', 'it', 'cite')): problems.append(f"{sc['id']}:{b['id']} incomplete quote")
+                if q and not all(q.get(k) for k in ('la', 'en', 'en_src', 'cite')): problems.append(f"{sc['id']}:{b['id']} incomplete quote")
+                if q and q.get('en_src') not in ('Roberts 1912', 'ours'): problems.append(f"{sc['id']}:{b['id']} quote en_src must be 'Roberts 1912' or 'ours'")
+                if q and ('it' in q or 'it_src' in q): problems.append(f"{sc['id']}:{b['id']} quote has an Italian rendering (dropped; remove it and it_src)")
             card_ids = {c['id'] for c in sc.get('cards', [])}
             for st in sc['steps']:
                 for b in st.get('blocks', []): check(b, st['id'])

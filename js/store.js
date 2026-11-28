@@ -10,6 +10,8 @@ const fresh = () => ({
   laurels: [],    // sceneIds completed
   cards: {},      // cardId -> { at }
   counsel: {},    // sceneId -> { decisionId: optionId }, the latest counsel, kept across replays
+  reasons: {},    // sceneId -> { decisionId: { opt, text, at } }, his reasoning for that counsel; never sent to the disputes sheet
+  welcomeSeen: false, // the first-visit "New here?" line on home has been dismissed or How to play opened
   marks: {},      // ref -> 'knew' | 'new'
   disputes: [],   // { id, sceneId, ref, excerpt, note, at, sent }
   notes: [],      // { id, text, at }
@@ -51,7 +53,7 @@ export function save() {
 export function update(fn) { fn(state); save(); }
 
 export function resetProgress() {
-  const keep = { textSize: state.textSize, disputes: state.disputes, notes: state.notes };
+  const keep = { textSize: state.textSize, disputes: state.disputes, notes: state.notes, welcomeSeen: state.welcomeSeen };
   state = { ...fresh(), ...keep };
   save();
 }

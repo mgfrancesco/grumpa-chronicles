@@ -79,13 +79,13 @@ Played in order. Kinds:
   "text": "Plain prose. No HTML.",
   "cites": ["Livy 9.3.6"],
   "confidence": "attested | inferred | reconstructed | counterfactual",
-  "quote": { "la": "Latin", "en": "English", "en_src": "Roberts 1912 | ours", "it": "Italiano", "it_src": "ours", "cite": "Livy 9.3.12" }
+  "quote": { "la": "Latin", "en": "English", "en_src": "Roberts 1912 | ours", "cite": "Livy 9.3.12" }
 }
 ```
 
 Only the Counterfactual tag shows on the page; the confidence label, cites and `note` open from the small † after each passage.
 
-`quote` is optional and is shown in the original first, with English and Italian on tap. The original goes in `la`; for Greek add `"lang": "grc"`.
+`quote` is optional and is shown in the original only, with English on tap. There is no Italian rendering; `it` and `it_src` are not allowed. The original goes in `la`; for Greek add `"lang": "grc"`.
 
 `figure` is optional; the block's `text` becomes its caption, and the caption's `cites` and `confidence` cover what the picture shows.
 

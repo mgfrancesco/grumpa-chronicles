@@ -104,6 +104,13 @@ h2 { font-size: 1.15em; margin: 1.6em 0 .5em; font-variant: small-caps; letter-s
 .lenses { display: flex; flex-wrap: wrap; gap: 8px; }
 .lens { padding: 8px 14px; border: 1px dashed var(--rule); border-radius: 999px; color: var(--ink-soft); font-size: .85em; }
 .desk { margin-top: 28px; }
+.welcome {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 4px 12px;
+  margin: 18px 0 0; padding: 6px 6px 6px 18px; border-radius: 12px; background: var(--paper-2); border: 1px solid var(--rule);
+}
+.welcome p { margin: 0; }
+.welcome a { display: inline-flex; align-items: center; min-height: 48px; }
+.help p { max-width: 34em; }
 
 /* Wing */
 .campaign h2 { margin-top: 1.2em; }
@@ -130,15 +137,15 @@ h2 { font-size: 1.15em; margin: 1.6em 0 .5em; font-variant: small-caps; letter-s
 .cf-tag { display: inline-block; font-size: .7em; letter-spacing: .1em; text-transform: uppercase; color: var(--cf); margin-bottom: 2px; }
 .mark { font-size: .9em; padding: 1px 8px; border-radius: 999px; background: var(--paper-2); }
 
-/* The source tap target: a small dagger after each passage, 48px to the finger, small to the eye.
-   Negative vertical margins keep it from opening up the line spacing. */
+/* The source tap target: a dagger after each passage, 48x48 to the finger and plainly visible.
+   Negative margins keep the 48px box from opening up the line spacing. */
 .src {
   display: inline-flex; align-items: center; justify-content: center; vertical-align: middle;
-  width: 40px; height: 48px; margin: -14px -8px -14px -4px; padding: 0;
-  background: none; border: none; color: var(--ink-soft); opacity: .7;
-  font: inherit; font-size: .82em; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  width: 48px; height: 48px; margin: -16px -12px -16px -6px; padding: 0;
+  background: none; border: none; color: var(--ink); opacity: 1;
+  font: inherit; font-size: 1.15em; font-weight: 700; line-height: 1; cursor: pointer; -webkit-tap-highlight-color: transparent;
 }
-.src:hover, .src:focus-visible { opacity: 1; color: var(--accent); }
+.src:hover, .src:focus-visible { color: var(--accent); }
 .src.mark-new { color: var(--accent); opacity: 1; }
 .src.mark-knew { color: #5f6d2e; opacity: 1; }
 .src.mark-dispute { color: #8a1c1c; opacity: 1; font-weight: 700; }
@@ -147,11 +154,16 @@ h2 { font-size: 1.15em; margin: 1.6em 0 .5em; font-variant: small-caps; letter-s
 .quote blockquote { margin: 0; font-style: italic; font-size: 1.04em; }
 .quote figcaption { font-size: .78em; color: var(--ink-soft); margin-top: 2px; }
 .q-tabs { display: flex; gap: 8px; margin-top: 6px; }
-.q-btn { min-height: 44px; min-width: 96px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); font-size: .8em; }
+.q-btn { min-height: 48px; min-width: 96px; padding: 4px 12px; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper); font-size: .8em; }
 .q-btn.on { border-color: var(--accent); color: var(--accent); }
 .q-trans { margin: 8px 0 0; font-size: .95em; }
 
 .prompt { font-size: 1.15em; margin: 4px 0 12px; }
+.step-count { margin: 0; }
+.reason-text { margin-top: 8px !important; white-space: pre-wrap; }
+.reason-text .eyebrow { margin-bottom: 2px; }
+.reason-form label { display: block; font-size: .9em; margin: 10px 0 6px; }
+.reason-form[hidden] { display: none; }
 .option {
   display: block; width: 100%; text-align: left; min-height: 64px; margin: 0 0 10px; padding: 14px 16px;
   background: var(--paper); border: 2px solid var(--accent); border-radius: 12px; color: var(--ink); font-size: 1em;
@@ -178,6 +190,11 @@ h2 { font-size: 1.15em; margin: 1.6em 0 .5em; font-variant: small-caps; letter-s
 .art.photo img { max-height: 70vh; object-fit: contain; }
 .art .credit { display: block; font-size: .7em; color: var(--ink-soft); margin-top: 3px; }
 .art .credit a { color: var(--ink-soft); }
+.tap-hint {
+  display: flex; align-items: center; min-height: 48px; padding: 0; margin: 0;
+  background: none; border: none; font: inherit; font-size: .8em; color: var(--ink-soft);
+  text-decoration: underline; text-decoration-color: var(--rule); text-underline-offset: 3px; cursor: pointer;
+}
 .block p.caption { font-size: .88em; color: var(--ink-soft); }
 
 .art img { cursor: zoom-in; }

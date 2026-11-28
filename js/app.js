@@ -58,6 +58,7 @@ async function route() {
     if (view === 'codex') return await renderCodex(id);
     if (view === 'notebook') return renderNotebook();
     if (view === 'settings') return renderSettings();
+    if (view === 'help') return renderHelp();
     return renderHome();
   } catch (e) {
     app.innerHTML = `<main class="page"><p>Something went wrong loading this page.</p><p class="quiet">${esc(e.message)}</p><a class="btn" href="#/">Back to the study</a></main>`;
@@ -72,6 +73,10 @@ const backLink = (href = '#/', label = 'The study') => `<nav class="topnav"><a c
 function renderHome() {
   const st = getState();
   const current = Object.entries(st.progress).find(([id, p]) => !p.done && SCENE_FILES[id]);
+  const welcome = !st.welcomeSeen && !Object.keys(st.progress).length && !st.laurels.length;
+  // Volumes with playable scenes first, then those in preparation; index.json order within each group.
+  const scenesOf = (w) => w.campaigns.flatMap((c) => c.scenes);
+  const wings = [...INDEX.wings].sort((a, b) => (scenesOf(b).some((s) => s.file) ? 1 : 0) - (scenesOf(a).some((s) => s.file) ? 1 : 0));
   app.innerHTML = `
   <header class="study-head">
     <div class="portrait">${grumpa('study', { size: 132 })}</div>
@@ -81,12 +86,13 @@ function renderHome() {
     </div>
   </header>
   <main class="page">
+    ${welcome ? `<div class="welcome"><p><a href="#/help">New here? Start with How to play.</a></p><button class="btn quiet-btn" data-welcome-dismiss>Dismiss</button></div>` : ''}
     ${current ? `<a class="continue" href="#/scene/${current[0]}"><span class="eyebrow">Continue</span><strong>${esc(sceneTitle(current[0]))}</strong></a>` : ''}
     <h2 class="shelf-title">The shelf</h2>
     <div class="shelf">
-      ${INDEX.wings.map((w) => {
-        const ready = w.campaigns.flatMap((c) => c.scenes).filter((s) => s.file).length;
-        const done = w.campaigns.flatMap((c) => c.scenes).filter((s) => st.laurels.includes(s.id)).length;
+      ${wings.map((w) => {
+        const ready = scenesOf(w).filter((s) => s.file).length;
+        const done = scenesOf(w).filter((s) => st.laurels.includes(s.id)).length;
         return `<a class="volume" data-palette="${w.palette}" href="#/wing/${w.id}">
           <span class="spine"></span>
           <span class="vol-text"><strong>${esc(w.title)}</strong><span class="dates">${esc(w.dates)}</span>
@@ -101,8 +107,32 @@ function renderHome() {
     <nav class="desk">
       <a class="btn" href="#/codex">Codex</a>
       <a class="btn" href="#/notebook">Notebook</a>
+      <a class="btn" href="#/help">How to play</a>
       <a class="btn quiet-btn" href="#/settings">Settings</a>
     </nav>
+  </main>`;
+  app.querySelector('[data-welcome-dismiss]')?.addEventListener('click', () => {
+    update((s) => { s.welcomeSeen = true; });
+    renderHome();
+  });
+}
+
+// ---------- how to play ----------
+
+const HELP = [
+  'Each volume on the shelf is an era. Inside are campaigns, and each campaign is a run of scenes in order.',
+  'A scene sets out a dated situation as the people in it saw it. At each decision you give your counsel: a choice of courses, one of them what was actually done. Then you see what follows from your choice, then what happened. If you chose differently from history, the consequence is marked Counterfactual; no source tests it.',
+  'Tap the † at the end of any passage to see its sources and how firm it is: Attested, Scholarly inference, Reconstructed, or Counterfactual. From there you can mark it Knew it or New to me, or dispute it. Disputes are saved in your Notebook and sent to the server. Each one is checked against the sources, and the game is corrected where you are right.',
+  'A finished scene earns a laurel, and its cards go to your Codex. Cards are graded Canon, Specialist or Frontier, from the familiar narrative sources to recent excavation and current debate.',
+  'Each campaign page keeps your counsel beside what happened, decision by decision.',
+  'Text size is in Settings. Progress saves after every choice and follows you between your phone and computer.'
+];
+
+function renderHelp() {
+  if (!getState().welcomeSeen) update((s) => { s.welcomeSeen = true; });
+  app.innerHTML = `<main class="page help">${backLink()}
+    <h1>How to play</h1>
+    ${HELP.map((p) => `<p>${esc(p)}</p>`).join('')}
   </main>`;
 }
 
@@ -150,12 +180,15 @@ function project(map, p) {
   return [((p.lon - lon0) / (lon1 - lon0)) * 100, ((lat1 - p.lat) / (lat1 - lat0)) * 100];
 }
 
-function renderMap(map, pins) {
+function renderMap(map, pins, enlarge = false) {
   return `<div class="map-wrap">
     <img src="${esc(map.src)}" alt="${esc(map.alt)}" class="map-img">
     ${pins.join('')}
-  </div>`;
+  </div>${enlarge ? tapHint() : ''}`;
 }
+
+// iPhone has no hover, so every picture that opens the viewer says so in plain sight.
+const tapHint = () => '<button class="tap-hint" data-enlarge>Tap to enlarge</button>';
 
 async function renderCampaign(id) {
   const { w, c } = findCampaign(id);
@@ -181,10 +214,12 @@ async function renderCampaign(id) {
     const rows = sc.steps.filter((x) => x.kind === 'decision' && counsel[x.id]).map((d) => {
       const o = d.options.find((x) => x.id === counsel[d.id]);
       if (!o) return '';
+      const why = reasonFor(st, s.id, d.id, o.id);
       return `<div class="rec-row">
         <p class="rec-q">${esc(d.prompt)}</p>
         <div class="rec-pair">
           <div class="rec-you"><span class="eyebrow">Your counsel</span><p>${esc(o.label)}</p>
+            ${why ? `<p class="reason-text"><span class="eyebrow">Your reasoning</span>${esc(why)}</p>` : ''}
             ${o.kind === 'historical' ? '<p class="rec-tag same">What was done</p>' : o.kind === 'counterfactual' ? '<p class="rec-tag"><span class="cf-tag">Counterfactual</span></p>' : '<p class="rec-tag">Advice on record, not taken</p>'}</div>
           <div class="rec-hist"><span class="eyebrow">What happened</span>${d.outcome ? renderBlock(sc, d.outcome) : ''}</div>
         </div></div>`;
@@ -198,7 +233,7 @@ async function renderCampaign(id) {
     ${backLink(`#/wing/${w.id}`, w.title)}
     <h1>${esc(c.title)}</h1>
     <p class="sub">${esc(w.title)}</p>
-    ${map ? renderMap(map, pins) : ''}
+    ${map ? renderMap(map, pins, true) : ''}
     ${map && map.credit ? `<details class="map-credit"><summary>Where the places come from</summary><p>${esc(map.credit)}</p></details>` : ''}
     <ol class="scenes">
       ${c.scenes.map((s, i) => s.file
@@ -217,6 +252,20 @@ function bindRecord() {
     openAbout(sc, findBlock(sc, btn.dataset.about));
   }));
   app.querySelectorAll('.map-img').forEach((img) => img.addEventListener('click', () => openFigure(img)));
+  bindEnlarge();
+}
+
+// The "Tap to enlarge" line opens the picture just above it.
+function bindEnlarge() {
+  app.querySelectorAll('[data-enlarge]').forEach((b) => b.addEventListener('click', () => {
+    const img = b.previousElementSibling?.querySelector('img') || b.closest('figure')?.querySelector('img');
+    if (img) openFigure(img);
+  }));
+}
+
+function reasonFor(st, sceneId, decId, optId) {
+  const r = ((st.reasons || {})[sceneId] || {})[decId];
+  return r && r.opt === optId ? r.text : '';
 }
 
 // ---------- scene player ----------
@@ -269,6 +318,26 @@ async function renderScene(id) {
     const all = sec.querySelector('[data-allopts]');
     all.hidden = !on;
     if (on) sec.querySelector('.option:not([hidden])')?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }));
+  app.querySelectorAll('[data-reason-open]').forEach((b) => b.addEventListener('click', () => {
+    const box = b.closest('.decision').querySelector('.reason-form');
+    box.hidden = false; b.hidden = true;
+    box.querySelector('textarea').focus();
+  }));
+  app.querySelectorAll('[data-reason-cancel]').forEach((b) => b.addEventListener('click', () => {
+    const sec = b.closest('.decision');
+    sec.querySelector('.reason-form').hidden = true;
+    sec.querySelector('[data-reason-open]').hidden = false;
+  }));
+  app.querySelectorAll('[data-reason-save]').forEach((b) => b.addEventListener('click', () => {
+    const [dec, opt] = b.dataset.reasonSave.split(':');
+    const text = b.closest('.reason-form').querySelector('textarea').value.trim();
+    update((s) => {
+      s.reasons = s.reasons || {};
+      const r = (s.reasons[id] = s.reasons[id] || {});
+      if (text) r[dec] = { opt, text, at: new Date().toISOString() }; else delete r[dec];
+    });
+    renderScene(id).then(() => document.getElementById(`step-${dec}`)?.scrollIntoView({ block: 'start' }));
   }));
   app.querySelectorAll('[data-allopts]').forEach((b) => b.addEventListener('click', () => {
     const sec = b.closest('.decision');
@@ -338,6 +407,8 @@ function renderStep(sc, s, prog) {
       ${s.cards.map((cid) => renderCard(sc, sc.cards.find((c) => c.id === cid))).join('')}</section>`;
   if (s.kind === 'decision') {
     const chosen = prog.choices[s.id];
+    const decisions = sc.steps.filter((x) => x.kind === 'decision');
+    const count = `<p class="eyebrow step-count">Decision ${decisions.indexOf(s) + 1} of ${decisions.length}</p>`;
     const map = s.map && INDEX.maps[s.map.id];
     const o = chosen && s.options.find((x) => x.id === chosen);
     const pins = map ? s.map.places.map((p) => {
@@ -351,15 +422,23 @@ function renderStep(sc, s, prog) {
     const mapHtml = map ? `<div class="decision-map">${renderMap(map, pins)}
         <p class="map-hint">${chosen ? 'The place of your counsel is marked.' : 'Tap a place on the map to see the counsel that concerns it, or choose below.'}${s.map.caption ? `&nbsp;${srcButton(s.map.caption)}` : ''}</p></div>` : '';
     if (!chosen) return `<section class="step decision" id="step-${s.id}">
-        <h3 class="prompt">${esc(s.prompt)}</h3>
+        ${count}<h3 class="prompt">${esc(s.prompt)}</h3>
         ${mapHtml}
         ${s.options.map((op) => `<button class="option" data-choose="${s.id}:${op.id}" ${op.place ? `data-at="${op.place}"` : ''}>${esc(op.label)}</button>`).join('')}
         <button class="link-btn" data-allopts hidden>Show all the counsel</button></section>`;
+    const why = reasonFor(getState(), sc.id, s.id, o.id);
     return `<section class="step decision chosen" id="step-${s.id}">
-        <h3 class="prompt">${esc(s.prompt)}</h3>
+        ${count}<h3 class="prompt">${esc(s.prompt)}</h3>
         ${mapHtml}
         <div class="your-choice"><span class="eyebrow">Your counsel</span><p>${esc(o.label)}</p>
-        <p class="kind kind-${o.kind}">${o.kind === 'counterfactual' ? '<span class="cf-tag">Counterfactual</span> ' : ''}${esc(o.kind_note || '')}</p></div>
+        <p class="kind kind-${o.kind}">${o.kind === 'counterfactual' ? '<span class="cf-tag">Counterfactual</span> ' : ''}${esc(o.kind_note || '')}</p>
+        ${why ? `<p class="reason-text"><span class="eyebrow">Your reasoning</span>${esc(why)}</p>` : ''}
+        <button class="link-btn" data-reason-open>${why ? 'Edit your reasoning' : 'Add your reasoning'}</button>
+        <div class="reason-form" hidden>
+          <label for="why-${s.id}">Why this counsel? Optional. Type, or tap the microphone on the keyboard to dictate.</label>
+          <textarea id="why-${s.id}" rows="4">${esc(why)}</textarea>
+          <button class="btn primary" data-reason-save="${s.id}:${o.id}">Save my reasoning</button> <button class="btn" data-reason-cancel>Cancel</button>
+        </div></div>
         ${o.consequence.map((b) => renderBlock(sc, b)).join('')}
         <button class="link-btn" data-reconsider="${s.id}">Reconsider this choice</button></section>`;
   }
@@ -388,8 +467,9 @@ function renderBlock(sc, b) {
 function renderFigure(f) {
   const credit = f.credit ? `<span class="credit">${f.credit_url ? `<a href="${esc(f.credit_url)}" target="_blank" rel="noopener">${esc(f.credit)}</a>` : esc(f.credit)}</span>` : '';
   return `<figure class="art ${f.kind === 'photo' ? 'photo' : ''}">
-    <img src="${esc(f.src)}" alt="${esc(f.alt)}" title="Tap to enlarge" loading="lazy" onerror="this.closest('figure').hidden=true">
+    <img src="${esc(f.src)}" alt="${esc(f.alt)}" loading="lazy" onerror="this.closest('figure').hidden=true">
     ${credit}
+    ${tapHint()}
   </figure>`;
 }
 
@@ -407,9 +487,8 @@ function renderQuote(q) {
   return `<figure class="quote">
     <blockquote lang="${q.lang === 'grc' ? 'grc' : 'la'}">${esc(q.la)}</blockquote>
     <figcaption>${esc(q.cite)}</figcaption>
-    <div class="q-tabs"><button class="q-btn" data-q="en">English</button><button class="q-btn" data-q="it">Italiano</button></div>
+    <div class="q-tabs"><button class="q-btn" data-q="en" aria-expanded="false">English</button></div>
     <p class="q-trans" data-lang="en" hidden>${esc(q.en)} <span class="quiet">(${q.en_src === 'ours' ? 'our translation' : esc(q.en_src)})</span></p>
-    <p class="q-trans" data-lang="it" hidden lang="it">${esc(q.it)} <span class="quiet">(traduzione nostra)</span></p>
   </figure>`;
 }
 
@@ -438,14 +517,13 @@ function bindBlocks(sc) {
   app.querySelectorAll('.q-btn').forEach((btn) => btn.addEventListener('click', () => {
     const fig = btn.closest('figure');
     const target = fig.querySelector(`[data-lang="${btn.dataset.q}"]`);
-    const show = target.hidden;
-    fig.querySelectorAll('.q-trans').forEach((p) => { p.hidden = true; });
-    fig.querySelectorAll('.q-btn').forEach((b) => b.classList.remove('on'));
-    target.hidden = !show;
-    btn.classList.toggle('on', show);
+    target.hidden = !target.hidden;
+    btn.classList.toggle('on', !target.hidden);
+    btn.setAttribute('aria-expanded', String(!target.hidden));
   }));
   app.querySelectorAll('[data-about]').forEach((btn) => btn.addEventListener('click', () => openAbout(sc, findBlock(sc, btn.dataset.about))));
   app.querySelectorAll('.art img').forEach((img) => img.addEventListener('click', () => openFigure(img)));
+  bindEnlarge();
 }
 
 // ---------- the "about this" sheet: sources and Grumpa's verdict ----------
@@ -496,7 +574,7 @@ function openAbout(sc, b) {
     const note = sheet.querySelector('textarea').value.trim();
     if (!note) { sheet.querySelector('textarea').focus(); return; }
     addDispute({ sceneId: sc.id, ref: b.id, excerpt: b.text, note });
-    sheet.querySelector('.sheet').innerHTML = `<p class="excerpt">Saved to your Notebook${CONFIG.endpoint ? ' and sent to Matthew' : ''}. Thank you.</p><button class="btn primary" data-close>Close</button>`;
+    sheet.querySelector('.sheet').innerHTML = `<p class="excerpt">Saved to your Notebook${CONFIG.endpoint ? ' and sent to the server' : ''}. Thank you.</p><button class="btn primary" data-close>Close</button>`;
     sheet.querySelector('[data-close]').addEventListener('click', close);
   });
 }
@@ -549,7 +627,7 @@ function renderNotebook() {
     <h2>Disputes</h2>
     ${st.disputes.length ? `<ul class="nb-list">${st.disputes.slice().reverse().map((d) => `<li>
       <p class="excerpt">“${esc(d.excerpt)}”</p><p>${esc(d.note)}</p>
-      <p class="quiet">${new Date(d.at).toLocaleDateString()} · ${esc(sceneTitle(d.sceneId))} · ${d.sent ? 'sent to Matthew' : 'saved on this device'}</p></li>`).join('')}</ul>` : '<p class="quiet">None yet. Tap the † at the end of any passage to see its sources or dispute it.</p>'}
+      <p class="quiet">${new Date(d.at).toLocaleDateString()} · ${esc(sceneTitle(d.sceneId))} · ${d.sent ? 'sent to the server' : 'saved on this device'}</p></li>`).join('')}</ul>` : '<p class="quiet">None yet. Tap the † at the end of any passage to see its sources or dispute it.</p>'}
     <h2>New to me</h2>
     ${newOnes.length ? `<p>${newOnes.length} passage${newOnes.length > 1 ? 's' : ''} marked.</p>` : '<p class="quiet">Passages you mark “New to me” are counted here.</p>'}
     <h2>Notes</h2>

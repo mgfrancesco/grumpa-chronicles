@@ -2,7 +2,7 @@ import { CONFIG } from './config.js';
 import { getState, save, syncKey } from './store.js';
 
 // Disputes are always kept in Grumpa's Notebook on the device, and sent to
-// Matthew's Google Sheet when an endpoint is configured. Unsent ones retry on launch.
+// the disputes sheet on the server when an endpoint is configured. Unsent ones retry on launch.
 
 export function addDispute({ sceneId, ref, excerpt, note }) {
   const d = {
