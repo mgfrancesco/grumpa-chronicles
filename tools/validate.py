@@ -91,5 +91,43 @@ for w in idx['wings']:
                         if not pt.get('pleiades') or 'lon' not in pt: problems.append(f"{sc['id']}: route point {pt.get('label')} needs lon/lat and a Pleiades id (unlocated places get no point)")
                         elif mp and not (mp['bounds'][0] <= pt['lon'] <= mp['bounds'][1] and mp['bounds'][2] <= pt['lat'] <= mp['bounds'][3]): problems.append(f"{sc['id']}: route point {pt['label']} outside the map")
             if sc.get('status') != 'checked': problems.append(f"{sc['id']}: status is {sc.get('status')} (not shippable)")
+# ---- Source Desk puzzles ----
+scene_ids = {s['id'] for w in idx['wings'] for c in w['campaigns'] for s in c['scenes'] if s.get('file')}
+KINDS = {'restore', 'legend', 'interpolation', 'place'}
+seen = set()
+for f in idx.get('desk', []):
+    for pz in json.load(open(root / f))['puzzles']:
+        pid = pz.get('id', '?')
+        if not pid.startswith('desk-'): problems.append(f"{pid}: puzzle ids start with 'desk-' so disputes can be told apart from scene passages")
+        if pid in seen: problems.append(f"{pid}: duplicate puzzle id")
+        seen.add(pid)
+        if pz.get('type') not in KINDS: problems.append(f"{pid}: unknown type {pz.get('type')}")
+        if pz.get('scene') not in scene_ids: problems.append(f"{pid}: unlocks after unknown scene {pz.get('scene')}")
+        o = pz.get('object') or {}
+        if not o.get('corpus'): problems.append(f"{pid}: object has no corpus number")
+        if not o.get('transcription'): problems.append(f"{pid}: object has no text transcription")
+        fig = o.get('figure')
+        if fig and not fig.get('src', '').startswith('http') and not (root.parent / fig['src']).exists(): problems.append(f"{pid}: missing drawing {fig['src']}")
+        if fig and not fig.get('alt'): problems.append(f"{pid}: drawing without alt text")
+        opts = list(dict.fromkeys([s['id'] for s in pz.get('passage', [])] + [c['id'] for c in pz.get('choices', [])]))
+        if pz.get('type') == 'interpolation' and len(pz.get('passage', [])) < 2: problems.append(f"{pid}: an interpolation puzzle needs the passage, sentence by sentence")
+        if not 3 <= len(opts) <= 6: problems.append(f"{pid}: needs 3-4 choices (or 3-6 sentences)")
+        a = pz.get('answer') or {}
+        if a.get('kind') == 'single':
+            if a.get('choice') not in opts: problems.append(f"{pid}: answer names a missing choice")
+        elif a.get('kind') == 'disputed':
+            if a.get('printed') not in opts: problems.append(f"{pid}: disputed answer must say which choice the editors print")
+            if len(a.get('positions', [])) < 2: problems.append(f"{pid}: a disputed reading needs at least two named positions")
+            for p_ in a.get('positions', []):
+                if p_.get('choice') not in opts or not p_.get('who'): problems.append(f"{pid}: position without a choice or a name")
+        else: problems.append(f"{pid}: answer.kind must be single or disputed")
+        ids = set()
+        for b in pz.get('reveal', []):
+            if b['id'] in ids: problems.append(f"{pid}: duplicate block id {b['id']}")
+            ids.add(b['id'])
+            if b.get('confidence') not in CONF: problems.append(f"{pid}:{b['id']} bad confidence")
+            if b.get('confidence') != 'counterfactual' and not b.get('cites'): problems.append(f"{pid}:{b['id']} no cites")
+        if not pz.get('reveal'): problems.append(f"{pid}: no evidence shown after answering")
+        if pz.get('status') != 'checked': problems.append(f"{pid}: status is {pz.get('status')} (not shippable)")
 print('\n'.join(problems) or 'All content passes.')
 sys.exit(1 if problems else 0)

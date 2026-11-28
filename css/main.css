@@ -348,3 +348,31 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 @keyframes step-in { from { opacity: 0; } to { opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { .step-in { animation: none; } }
 .art img[hidden] { display: none; }
+
+/* The Source Desk */
+.desk-list { list-style: none; padding: 0; margin: 12px 0 0; }
+.desk-list a {
+  display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px; margin-bottom: 10px;
+  border-radius: 10px; background: var(--paper-2); border: 1px solid var(--rule); text-decoration: none; color: var(--ink);
+}
+.desk-list .dates { display: block; color: var(--ink-soft); font-size: .85em; }
+.desk-list .go { color: var(--accent); white-space: nowrap; }
+.desk-list .solved { color: #5f6d2e; white-space: nowrap; font-size: .9em; }
+.desk-list.locked li { padding: 6px 4px; color: var(--ink-soft); font-style: italic; font-size: .9em; }
+.transcription { background: #fffaf0; border: 1px solid var(--rule); border-radius: 8px; padding: 8px 14px; margin: 8px 0 14px; }
+.transcription p { margin: 4px 0; letter-spacing: .04em; }
+.passage { margin: 6px 0 14px; line-height: 1.7; }
+.passage .sentence {
+  display: block; width: 100%; text-align: left; font: inherit; color: var(--ink); cursor: pointer;
+  min-height: 48px; margin: 0 0 8px; padding: 10px 14px; border: 2px solid var(--accent); border-radius: 10px; background: var(--paper);
+}
+.passage.read .sentence { cursor: default; border: 1px solid var(--rule); }
+.passage.read .sentence.added { border: 2px solid var(--cf); background: #f1ecf6; }
+.passage.read .sentence.mine { box-shadow: inset 4px 0 0 var(--accent); }
+.verdict { background: var(--paper-2); border-radius: 10px; padding: 10px 14px; margin: 0 0 12px; }
+.verdict p { margin: 4px 0; }
+.verdict.right { border-left: 6px solid #6f7d3a; }
+.verdict.disputed { border-left: 6px solid var(--cf); }
+.positions { margin: 6px 0 0; padding-left: 1.1em; }
+.doc-offer { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-height: 64px; }
+.done .doc-offer { margin: 10px auto; }

@@ -8,6 +8,7 @@ let INDEX = null;
 const SCENES = {};          // sceneId -> scene json
 const SCENE_FILES = {};     // sceneId -> file
 const SCENE_WING = {};      // sceneId -> wing
+const DESK = {};            // puzzleId -> puzzle (Source Desk)
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const CONF_LABEL = { attested: 'Attested', inferred: 'Scholarly inference', reconstructed: 'Reconstructed', counterfactual: 'Counterfactual' };
@@ -22,6 +23,9 @@ async function boot() {
   INDEX = await getJSON('content/index.json');
   for (const w of INDEX.wings) for (const c of w.campaigns) for (const s of c.scenes) {
     if (s.file) { SCENE_FILES[s.id] = s.file; SCENE_WING[s.id] = w.id; }
+  }
+  for (const f of INDEX.desk || []) {
+    try { for (const pz of (await getJSON(`content/${f}`)).puzzles) DESK[pz.id] = pz; } catch {}
   }
   window.addEventListener('hashchange', route);
   route();
@@ -62,6 +66,7 @@ async function route() {
     if (view === 'settings') return renderSettings();
     if (view === 'help') return renderHelp();
     if (view === 'on') return await renderOn(id);
+    if (view === 'desk') return id ? renderPuzzle(id) : renderDesk();
     return renderHome();
   } catch (e) {
     app.innerHTML = `<main class="page"><p>Something went wrong loading this page.</p><p class="quiet">${esc(e.message)}</p><a class="btn" href="#/">Back to the study</a></main>`;
@@ -110,6 +115,7 @@ function renderHome() {
     <nav class="desk">
       <a class="btn" href="#/codex">Codex</a>
       <a class="btn" href="#/notebook">Notebook</a>
+      <a class="btn" href="#/desk">Source Desk</a>
       <a class="btn" href="#/help">How to play</a>
       <a class="btn quiet-btn" href="#/settings">Settings</a>
     </nav>
@@ -141,6 +147,7 @@ function renderHelp() {
 
 function sceneTitle(id) {
   for (const w of INDEX.wings) for (const c of w.campaigns) for (const s of c.scenes) if (s.id === id) return s.title;
+  if (DESK[id]) return `Source Desk: ${DESK[id].title}`;
   return id;
 }
 
@@ -397,10 +404,18 @@ function sceneFooter(sc, prog) {
   if (prog.step < sc.steps.length - 1) return `<button class="btn primary" data-next>Continue</button>${restart}`;
   if (!prog.done) return `<button class="btn primary" data-finish>Close the scene</button>${restart}`;
   const next = nextScene(sc);
-  const onward = next ? `<a class="btn primary" href="${sc.transition && findCampaign(sc.campaign).c?.map ? `#/on/${sc.id}` : `#/scene/${next.id}`}">On to ${esc(next.title)}</a>` : '';
+  const onward = next ? `<a class="btn primary" href="${onwardHref(sc)}">On to ${esc(next.title)}</a>` : '';
+  // A document from this campaign, offered as an optional break before the next scene.
+  const docs = puzzlesFor(sc.id).filter((pz) => !(getState().desk || {})[pz.id]);
   return `<div class="done">${laurel(40)}<p>Scene complete. Its cards are in your Codex.</p>
+    ${docs.map((pz) => `<a class="btn doc-offer" href="#/desk/${pz.id}"><span class="eyebrow">A document from this campaign</span>${esc(pz.title)}</a>`).join('')}
     ${onward}
     <a class="btn" href="${findCampaign(sc.campaign).c?.map ? `#/campaign/${sc.campaign}` : `#/wing/${sc.wing}`}">${findCampaign(sc.campaign).c?.map ? 'Back to the campaign' : 'Back to the era'}</a> <button class="btn quiet-btn" data-replay>Play again</button></div>`;
+}
+
+function onwardHref(sc) {
+  const next = nextScene(sc);
+  return sc.transition && findCampaign(sc.campaign).c?.map ? `#/on/${sc.id}` : `#/scene/${next.id}`;
 }
 
 // The next playable scene in the same campaign, if any.
@@ -672,7 +687,8 @@ function findBlock(sc, id) {
     }
     return undefined;
   };
-  for (const s of sc.steps) {
+  if (sc.reveal) { const b = walk(sc.reveal); if (b) return b; }
+  for (const s of sc.steps || []) {
     if (s.blocks) { const b = walk(s.blocks); if (b) return b; }
     if (s.outcome && s.outcome.id === id) return s.outcome;
     if (s.map && s.map.caption && s.map.caption.id === id) return s.map.caption;
@@ -754,7 +770,7 @@ function renderSceneOrStay(sc) {
   const y = window.scrollY;
   const [, view] = (location.hash || '#/').split('/');
   const arg = location.hash.split('/')[2];
-  const p = view === 'scene' ? renderScene(sc.id) : view === 'codex' ? renderCodex(arg) : view === 'campaign' ? renderCampaign(arg) : null;
+  const p = view === 'scene' ? renderScene(sc.id) : view === 'codex' ? renderCodex(arg) : view === 'campaign' ? renderCampaign(arg) : view === 'desk' && arg ? renderPuzzle(arg) : null;
   Promise.resolve(p).then(() => window.scrollTo(0, y));
 }
 
@@ -814,6 +830,113 @@ function renderNotebook() {
     renderNotebook();
   });
   app.querySelector('[data-print]').addEventListener('click', () => window.print());
+}
+
+// ---------- the Source Desk: puzzles on primary evidence ----------
+// A puzzle unlocks when its scene earns a laurel. Tap-only: choose one reading, then see the evidence.
+// Where the reading is disputed, no answer is marked simply right: the named positions are shown,
+// with the one the editors print.
+
+const DESK_KIND = {
+  restore: 'Restore the inscription',
+  legend: 'Read the coin legend',
+  interpolation: 'Find the later addition',
+  place: 'Place the fragment'
+};
+
+const puzzlesFor = (sceneId) => Object.values(DESK).filter((pz) => pz.scene === sceneId && pz.status === 'checked');
+
+function renderDesk() {
+  const st = getState();
+  const all = Object.values(DESK).filter((pz) => pz.status === 'checked');
+  const open = all.filter((pz) => st.laurels.includes(pz.scene));
+  const locked = all.filter((pz) => !st.laurels.includes(pz.scene));
+  app.innerHTML = `<main class="page desk-page">${backLink()}
+    <h1>Source Desk</h1>
+    <p class="sub">Inscriptions, coins and texts from the campaigns, to read for yourself.</p>
+    ${open.length ? `<ul class="desk-list">${open.map((pz) => {
+      const done = (st.desk || {})[pz.id];
+      return `<li><a href="#/desk/${pz.id}"><span><span class="eyebrow">${esc(DESK_KIND[pz.type] || '')}</span><strong>${esc(pz.title)}</strong>
+        <span class="dates">From ${esc(sceneTitle(pz.scene))}</span></span>${done ? '<span class="solved">Read ✓</span>' : '<span class="go">Open ›</span>'}</a></li>`;
+    }).join('')}</ul>` : '<p class="quiet">Documents appear here as you finish scenes.</p>'}
+    ${locked.length ? `<h2>Still to come</h2><ul class="desk-list locked">${locked.map((pz) => `<li><span>${esc(DESK_KIND[pz.type] || '')}: opens after ${esc(sceneTitle(pz.scene))}</span></li>`).join('')}</ul>` : ''}
+  </main>`;
+}
+
+function renderPuzzle(id) {
+  const pz = DESK[id];
+  const st = getState();
+  if (!pz || !st.laurels.includes(pz.scene)) return renderDesk();
+  const w = INDEX.wings.find((x) => x.id === SCENE_WING[pz.scene]);
+  document.body.dataset.palette = w ? w.palette : 'study';
+  const mine = (st.desk || {})[pz.id];
+  const o = pz.object;
+  const isPassage = pz.type === 'interpolation';
+  const sentIds = new Set((pz.passage || []).map((s) => s.id));
+  const extras = (pz.choices || []).filter((c) => !sentIds.has(c.id));
+  const choice = (cid) => (pz.passage || []).find((s) => s.id === cid) || (pz.choices || []).find((c) => c.id === cid);
+  const meta = [o.name, (o.corpus || []).join('; '), o.date, o.findspot, o.now].filter(Boolean).map(esc).join(' · ');
+  const drawing = o.figure ? renderFigure(o.figure) : '';
+  const shownText = mine ? o.transcription : (o.shown || '');
+  const transcription = shownText ? `<div class="transcription"><span class="eyebrow">${mine ? 'The text as printed' : 'The text as it stands'}</span>
+      <p lang="${o.lang === 'osc' ? 'osc' : o.lang === 'grc' ? 'grc' : 'la'}">${esc(shownText).replace(/\n/g, '<br>')}</p>
+      ${mine && o.translation ? `<p class="quiet">${esc(o.translation)} <span>(our translation)</span></p>` : ''}
+      ${mine && o.transcription_note ? `<p class="quiet">${esc(o.transcription_note)}</p>` : ''}</div>` : '';
+
+  let body;
+  if (!mine) {
+    body = isPassage
+      ? `<div class="passage">${pz.passage.map((s) => `<button class="sentence" data-pick="${s.id}">${esc(s.text)}</button>`).join(' ')}</div>
+        ${extras.map((c) => `<button class="option" data-pick="${c.id}">${esc(c.text)}</button>`).join('')}`
+      : pz.choices.map((c) => `<button class="option" data-pick="${c.id}">${esc(c.text)}</button>`).join('');
+  } else {
+    const a = pz.answer;
+    const picked = choice(mine.choice);
+    let verdict;
+    if (a.kind === 'disputed') {
+      verdict = `<div class="verdict disputed"><p><span class="eyebrow">Your reading</span>${esc(picked?.text)}</p>
+        ${isPassage
+          ? `<p><span class="eyebrow">A disputed passage</span>Left out as a later addition: <strong>${esc(choice(a.printed)?.text)}</strong>${a.printed_by ? ` (${esc(a.printed_by)})` : ''}.</p>`
+          : `<p><span class="eyebrow">A disputed reading</span>The editors print: <strong>${esc(choice(a.printed)?.text)}</strong>${a.printed_by ? ` (${esc(a.printed_by)})` : ''}.</p>`}
+        <ul class="positions">${a.positions.map((p) => `<li><strong>${esc(choice(p.choice)?.text)}</strong>: ${esc(p.who)}${(p.cites || []).length ? ` <span class="quiet">(${esc(p.cites.join('; '))})</span>` : ''}</li>`).join('')}</ul></div>`;
+    } else {
+      const right = mine.choice === a.choice;
+      const target = choice(a.choice);
+      const yours = isPassage ? 'Your choice' : 'Your reading';
+      const theirs = isPassage ? (right ? 'The later addition, as the editors mark it' : 'The editors mark this as the later addition') : (right ? 'The same as the editors' : 'The editors read');
+      verdict = `<div class="verdict ${right ? 'right' : ''}"><p><span class="eyebrow">${yours}</span>${esc(picked?.text)}</p>
+        <p><span class="eyebrow">${theirs}</span>${right && !isPassage ? '' : esc(target?.text)}</p></div>`;
+    }
+    body = `${isPassage ? `<div class="passage read">${pz.passage.map((s) => `<span class="sentence ${s.id === pz.answer.choice || s.id === pz.answer.printed ? 'added' : ''} ${s.id === mine.choice ? 'mine' : ''}">${esc(s.text)}</span>`).join(' ')}</div>` : ''}
+      ${verdict}
+      <section class="step reveal"><h3 class="speaker">The evidence</h3>${pz.reveal.map((b) => renderBlock(pz, b)).join('')}</section>
+      <button class="link-btn" data-repick>Answer again</button>`;
+  }
+  const next = nextScene({ id: pz.scene, campaign: findCampaignOf(pz.scene) });
+  app.innerHTML = `<main class="page puzzle">${backLink('#/desk', 'Source Desk')}
+    <p class="eyebrow">${esc(DESK_KIND[pz.type] || '')}</p>
+    <h1>${esc(pz.title)}</h1>
+    <p class="sub">${meta}</p>
+    ${drawing}${transcription}
+    <h3 class="prompt">${esc(pz.prompt)}</h3>
+    ${body}
+    ${mine && next ? `<div class="scene-foot"><a class="btn primary" href="${onwardHref({ id: pz.scene, campaign: findCampaignOf(pz.scene), transition: true })}">On to ${esc(next.title)}</a></div>` : ''}
+  </main>`;
+  bindBlocks(pz);
+  app.querySelectorAll('[data-pick]').forEach((b) => b.addEventListener('click', () => {
+    update((s) => { s.desk = s.desk || {}; s.desk[pz.id] = { choice: b.dataset.pick, at: new Date().toISOString() }; });
+    renderPuzzle(id);
+    app.querySelector('.verdict')?.scrollIntoView({ block: 'start' });
+  }));
+  app.querySelector('[data-repick]')?.addEventListener('click', () => {
+    update((s) => { delete s.desk[pz.id]; });
+    renderPuzzle(id);
+  });
+}
+
+function findCampaignOf(sceneId) {
+  for (const w of INDEX.wings) for (const c of w.campaigns) if (c.scenes.some((s) => s.id === sceneId)) return c.id;
+  return null;
 }
 
 // ---------- settings ----------

@@ -11,6 +11,7 @@ const fresh = () => ({
   cards: {},      // cardId -> { at }
   counsel: {},    // sceneId -> { decisionId: optionId }, the latest counsel, kept across replays
   reasons: {},    // sceneId -> { decisionId: { opt, text, at } }, his reasoning for that counsel; never sent to the disputes sheet
+  desk: {},       // puzzleId -> { choice, at }, his answers at the Source Desk
   welcomeSeen: false, // the first-visit "New here?" line on home has been dismissed or How to play opened
   marks: {},      // ref -> 'knew' | 'new'
   disputes: [],   // { id, sceneId, ref, excerpt, note, at, sent }

@@ -1,0 +1,410 @@
+{
+  "puzzles": [
+    {
+      "id": "desk-romano",
+      "type": "legend",
+      "title": "ROMANO",
+      "scene": "samnites-04-peace",
+      "tier": 2,
+      "status": "checked",
+      "sources": {
+        "CRRO": {
+          "label": "Coinage of the Roman Republic Online (American Numismatic Society), NUDS type records rrc-1.1 and rrc-2.1, read in the ANS 'typologies' repository on GitHub (numismatics.org itself was not reachable)",
+          "url": "https://github.com/AmericanNumismaticSociety/typologies/blob/master/rrc/rrc-2.1.xml"
+        },
+        "Allen": {
+          "label": "F. D. Allen, Remnants of Early Latin (Boston: Ginn, copyright 1879; 1899 printing), Part I nos. 1–18, p. 15; Introduction §§17, 33, 35, pp. 7, 9. Internet Archive scan on Wikimedia Commons (PDF pp. 21, 23, 29), public domain",
+          "url": "https://commons.wikimedia.org/w/index.php?title=File:Remnants_of_early_Latin_(IA_cu31924021623412).pdf&page=29"
+        }
+      },
+      "object": {
+        "name": "Bronze coin: head of Minerva; man-headed bull, legend [R]OMANO",
+        "corpus": [
+          "RRC 2/1 (CRRO type record)"
+        ],
+        "date": "c. 300 BC (CRRO), a few years after the peace of 304",
+        "now": "A type, not a single coin; mint uncertain",
+        "figure": {
+          "src": "art/desk/romano.svg",
+          "alt": "The legend ROMANO drawn on its own in large capitals, the R outlined because the record supplies it, and the space after the final O marked: nothing is written there.",
+          "credit": "Drawn by us from the CRRO type record. Its place, direction and letter forms on the coin are not recorded there, and we opened no photograph, so the coin is not drawn."
+        },
+        "shown": "[R]OMANO",
+        "transcription": "[R]OMANO = Romanom",
+        "transcription_note": "As the CRRO record prints the legend; the square brackets round R are the record's. The reading Romanom is Allen's.",
+        "lang": "la",
+        "translation": "Of the Romans."
+      },
+      "prompt": "ROMANO, with no final letter. What form is it?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Romanom: genitive plural, 'of the Romans', the final M unwritten."
+        },
+        {
+          "id": "b",
+          "text": "Romano(s): nominative singular, old -os for -us, the final S unwritten."
+        },
+        {
+          "id": "c",
+          "text": "Romano: dative singular, 'to the Roman'."
+        },
+        {
+          "id": "d",
+          "text": "Romano(d): ablative in -d, as BENVENTOD is ablative."
+        }
+      ],
+      "answer": {
+        "kind": "single",
+        "choice": "a"
+      },
+      "reveal": [
+        {
+          "id": "desk-romano-r1",
+          "text": "Allen reads the legend on the oldest Roman coins as Romanom, the genitive plural, 'of the Romans'. He calls -om the older formation of the genitive plural, not a contraction of -orum, and lists the legend as 'Romanom or Romanoᵐ': it occurs with the M written and without it.",
+          "cites": [
+            "Allen, Remnants of Early Latin, no. 1 and note, p. 15",
+            "Allen, Remnants of Early Latin, Introduction §35, p. 9"
+          ],
+          "confidence": "attested"
+        },
+        {
+          "id": "desk-romano-r1b",
+          "text": "Allen's coins are selected from CIL I 1–27, as he cites it, and are not tied to Crawford's types; that his reading covers this bronze is our application of it.",
+          "cites": [
+            "Allen, Remnants of Early Latin, nos. 1–18, p. 15",
+            "RRC 2/1 (CRRO type record rrc-2.1)"
+          ],
+          "confidence": "inferred"
+        },
+        {
+          "id": "desk-romano-r2",
+          "text": "It belongs to a set. The oldest coins Allen selects from CIL I 1–27, chiefly of the fifth century of the city, mostly name the town by the genitive plural of its people: Calenoᵐ for Cales, Suesanoᵐ for Suessa, Paistanoᵐ for Paestum, Aiserninoᵐ for Aesernia, Tianoᵐ for Teanum, Caiatinoᵐ for Caiatia, Aquinoᵐ for Aquinum. Roma and Alba give the city's own name in the nominative, and Beneventum's coins give it in the ablative, Benventod, 'from Beneventum', with the d written.",
+          "cites": [
+            "Allen, Remnants of Early Latin, nos. 1–18 and note, p. 15"
+          ],
+          "confidence": "attested"
+        },
+        {
+          "id": "desk-romano-r3",
+          "text": "A Greek legend says the same. The first type in Crawford's numbering, RRC 1/1, a bronze struck at Neapolis with a laureate Apollo and the forepart of a man-headed bull, a star on its flank, reads ΡΩΜΑΙΩΝ, 'of the Romans'. CRRO dates it from 326 BC, and this Latin bronze with a man-headed bull to about 300.",
+          "cites": [
+            "RRC 1/1 (CRRO type record rrc-1.1)",
+            "RRC 2/1 (CRRO type record rrc-2.1)"
+          ],
+          "confidence": "attested",
+          "note": "CRRO gives RRC 1/1 the range 326–242 BC and RRC 2/1 the single date 300 BC; neither record gives its reasons."
+        },
+        {
+          "id": "desk-romano-r5",
+          "text": "The other readings fail on Allen's evidence. A final s can go unwritten in the oldest inscriptions (Cornelioˢ), but his coin nominatives without s are the names of the officials who oversaw the coining at Luceria, while the town legends are genitives plural of the people's name. His one ablative is a city's own name with its d written, Benventod; ROMANO is the people's adjective, like the genitives. No source we opened reads a dative.",
+          "cites": [
+            "Allen, Remnants of Early Latin, Introduction §§17, 33, pp. 7, 9",
+            "Allen, Remnants of Early Latin, nos. 1–18 and notes, pp. 15–16"
+          ],
+          "confidence": "attested"
+        }
+      ],
+      "verified": {
+        "by": "checker agent",
+        "date": "2026-11-28",
+        "notes": "Drafted by the researcher agent; verified by the checker agent in three passes (28 Nov 2026) against the CRRO type records rrc-1.1 and rrc-2.1 (ANS typologies data on GitHub; numismatics.org refused) and Allen, Remnants of Early Latin (Commons scan, pp. 7, 9, 15–16). Fixed: distractor b (no o-stem nominative plural in -os; now the nominative singular in -os with s unwritten, Allen §§17, 31), c and d glosses; the reasons each fails now on screen; a speculative block on CRRO's date of RRC 1/1 and Livy 8.26 cut. Applying Allen's reading, made from CIL I 1–27, to RRC 2/1 is marked as ours (r1b). No photograph opened; the coin is not drawn."
+      }
+    },
+    {
+      "id": "desk-livy-umbrians",
+      "type": "interpolation",
+      "title": "Livy 9.39: a sentence too many?",
+      "scene": "samnites-03-shields",
+      "tier": 2,
+      "status": "checked",
+      "sources": {
+        "Livy OCT": {
+          "label": "Livy, Ab urbe condita books 6–10, ed. C. F. Walters and R. S. Conway (Oxford 1919), text and apparatus (Perseus lat3)",
+          "url": "https://github.com/PerseusDL/canonical-latinLit/blob/master/data/phi0914/phi001/phi0914.phi001.perseus-lat3.xml"
+        },
+        "Livy W–M": {
+          "label": "Livy, Ab urbe condita, ed. W. Weissenborn and H. J. Müller (Leipzig: Teubner, 1884–1911) (Perseus lat2)",
+          "url": "https://github.com/PerseusDL/canonical-latinLit/blob/master/data/phi0914/phi001/phi0914.phi001.perseus-lat2.xml"
+        },
+        "Roberts": {
+          "label": "Livy, History of Rome, tr. Canon Roberts (1912) (Perseus eng3)",
+          "url": "https://github.com/PerseusDL/canonical-latinLit/blob/master/data/phi0914/phi001/phi0914.phi001.perseus-eng3.xml"
+        }
+      },
+      "object": {
+        "name": "Livy 9.39.2–5 (Weissenborn–Müller; 9.39.3–4 in the Oxford text), as Weissenborn–Müller print it",
+        "corpus": [
+          "Livy 9.39.3, Oxford text and apparatus (Walters and Conway 1919)",
+          "Livy 9.39.2–5, Weissenborn–Müller (Teubner)"
+        ],
+        "date": "Livy's year 310 BC",
+        "transcription": "quieti aliquamdiu nec suis diffidentes viribus nec hostem spernentes, stativa in propinquo habuere. interea Etrusci lege sacrata coacto exercitu, cum vir virum legisset, quantis nunquam alias ante simul copiis simul animis dimicarunt;",
+        "transcription_note": "As the Oxford text prints it, with Walters' interea. Weissenborn–Müller also print the words from nam to lacum.",
+        "lang": "la",
+        "translation": "For some time they stayed quiet, neither distrusting their own strength nor despising the enemy, and kept standing camps close together. Meanwhile the Etruscans, having raised an army under a lex sacrata, each man choosing another, fought with greater numbers and greater spirit together than ever before."
+      },
+      "prompt": "One of these passages may not be Livy's. Which? The division into three is ours.",
+      "passage": [
+        {
+          "id": "p1",
+          "text": "quieti aliquamdiu nec suis diffidentes viribus nec hostem spernentes, stativa in propinquo habuere."
+        },
+        {
+          "id": "p2",
+          "text": "nam et cum Umbrorum exercitu acie depugnatum est; fusi tamen magis quam caesi hostes, quia coeptam acriter non tolerarunt pugnam; et ad Vadimonis lacum"
+        },
+        {
+          "id": "p3",
+          "text": "Etrusci lege sacrata coacto exercitu, cum vir virum legisset, quantis numquam alias ante simul copiis simul animis dimicarunt;"
+        }
+      ],
+      "choices": [
+        {
+          "id": "none",
+          "text": "None: all three are Livy's."
+        }
+      ],
+      "answer": {
+        "kind": "disputed",
+        "printed": "p2",
+        "printed_by": "Walters and Conway, Oxford text (1919); Weissenborn–Müller print the words",
+        "positions": [
+          {
+            "choice": "p2",
+            "who": "Anderson (ed. of Book IX, p. 259), as the Oxford apparatus reports him, followed by Walters and Conway",
+            "cites": [
+              "Livy 9.39.3, Oxford text and apparatus (Walters and Conway 1919)"
+            ]
+          },
+          {
+            "choice": "none",
+            "who": "Weissenborn–Müller, who print the words; Roberts 1912, who translates them",
+            "cites": [
+              "Livy 9.39.3–5, Weissenborn–Müller (Perseus lat2)",
+              "Livy 9.39.5, Roberts 1912 (Perseus eng3)"
+            ]
+          }
+        ]
+      },
+      "reveal": [
+        {
+          "id": "desk-livy-umbrians-r1",
+          "text": "The Oxford text ends the sentence at habuere and goes straight on to the Etruscans; the words from nam to lacum are not in its text. It follows Anderson, who, the apparatus says, supposed the words a comment written on the first sentence of § 11.",
+          "cites": [
+            "Livy 9.39.3, Oxford text and apparatus (Walters and Conway 1919)"
+          ],
+          "confidence": "attested",
+          "quote": {
+            "la": "quieti aliquamdiu nec suis diffidentes viribus nec hostem spernentes, stativa in propinquo habuere. interea Etrusci lege sacrata coacto exercitu, cum vir virum legisset, quantis nunquam alias ante simul copiis simul animis dimicarunt;",
+            "en": "For some time they stayed quiet, neither distrusting their own strength nor despising the enemy, and kept standing camps close together. Meanwhile the Etruscans, having raised an army under a lex sacrata, each man choosing another, fought with greater numbers and greater spirit together than ever before.",
+            "en_src": "ours",
+            "cite": "Livy 9.39.3–4 (Oxford text)"
+          },
+          "note": "Which sentence Anderson meant is our inference: in Weissenborn–Müller § 11 begins 'ille primum dies fortuna vetere abundantes Etruscorum fregit opes' (that day first broke the Etruscans' power), the Perseus transcription of the Oxford text numbers it 9.39.10, and its section breaks in this chapter fall mid-sentence, so its numbering here is not a safe guide."
+        },
+        {
+          "id": "desk-livy-umbrians-r2",
+          "text": "All the manuscripts the apparatus names have the words. Later hands add a line such as interea res in Etruria geste ('meanwhile, what was done in Etruria'); some place it after pugnam.",
+          "cites": [
+            "Livy 9.39.3, Oxford text and apparatus (Walters and Conway 1919)"
+          ],
+          "confidence": "attested",
+          "note": "The apparatus: 'POTDLA: M has these words and also (before Nam) the words et rurae (?): A4 the words interea res in etruria geste: P2 (or P3) F? (marg.) U have them after pugnam (U adding et after res): F3 has after pugnam (over erasure) interim ab fabio cos in etruria res feliciter geste ad vadimonis lacum.' Sigla as printed; we do not expand them."
+        },
+        {
+          "id": "desk-livy-umbrians-r3",
+          "text": "Take the words out and two things change. The next sentence needs a link: the manuscripts have plain Etrusci, Anderson, the apparatus says, proposed 'et Etrusci', and the Oxford text prints Walters' 'interea Etrusci'. And the battle that follows has no place: Lake Vadimon is named only in the words removed.",
+          "cites": [
+            "Livy 9.39.3–4, Oxford text and apparatus (Walters and Conway 1919)",
+            "Livy 9.39.4–10, Oxford text"
+          ],
+          "confidence": "attested"
+        },
+        {
+          "id": "desk-livy-umbrians-r4",
+          "text": "Weissenborn–Müller print the words, with two asterisks before nam in the Perseus transcription of their text; in this book they bracket words they reject, as at 9.41.1, and they do not bracket these. Roberts translates them. No edition we opened doubts the first or the third passage.",
+          "cites": [
+            "Livy 9.39.3–5, Weissenborn–Müller (Perseus lat2)",
+            "Livy 9.41.1, Weissenborn–Müller (Perseus lat2)",
+            "Livy 9.39.5, Roberts 1912 (Perseus eng3)"
+          ],
+          "confidence": "inferred",
+          "note": "We have not opened Weissenborn–Müller's own account of their signs, so we do not say what the asterisks mean."
+        }
+      ],
+      "verified": {
+        "by": "checker agent",
+        "date": "2026-11-28",
+        "notes": "Drafted by the researcher agent; verified by the checker agent in three passes (28 Nov 2026) against Livy 9.39 in Perseus lat3 (Walters and Conway, with apparatus), lat2 (Weissenborn–Müller) and eng3 (Roberts). Fixed: the title gave the answer away; Anderson's view is reported only as the Oxford apparatus gives it (his edition not opened); the manuscript note shortened, with the sigla kept as printed (geste); the English after answering is of the Oxford text. The division of the passage into three is ours and says so. What Weissenborn–Müller's asterisks mean is not stated: their preface was not opened."
+      }
+    },
+    {
+      "id": "desk-barbatus-samnio",
+      "type": "restore",
+      "title": "Samnio cepit",
+      "scene": "samnites-05-barbatus",
+      "tier": 2,
+      "status": "checked",
+      "sources": {
+        "Allen": {
+          "label": "F. D. Allen, Remnants of Early Latin (Boston: Ginn, copyright 1879; 1899 printing), no. 74, pp. 22–23; Introduction §§19, 33, pp. 7, 9; Explanation of signs, p. 14. Internet Archive scan on Wikimedia Commons (PDF pp. 21, 23, 28, 36–37), public domain",
+          "url": "https://commons.wikimedia.org/w/index.php?title=File:Remnants_of_early_Latin_(IA_cu31924021623412).pdf&page=36"
+        },
+        "Wilmanns": {
+          "label": "G. Wilmanns, Exempla inscriptionum Latinarum, vol. I (Berlin: Weidmann, 1873), no. 537, p. 144. Internet Archive scan on Wikimedia Commons (PDF p. 164), public domain",
+          "url": "https://commons.wikimedia.org/w/index.php?title=File:Exempla_inscriptionum_latinarum_in_usum_praecipue_academicum_(IA_exemplainscripti01wilmuoft).pdf&page=164"
+        },
+        "Smith": {
+          "label": "W. Smith (ed.), Dictionary of Greek and Roman Biography and Mythology, s.v. Scipio no. 5 (Perseus text of the 1873 printing)",
+          "url": "https://github.com/PerseusDL/canonical-pdlrefwk/tree/master/data/viaf88890045/003"
+        },
+        "Sandys facsimile": {
+          "label": "J. E. Sandys, 'Epigraphy', in A Companion to Latin Studies (Cambridge 1913), facsimile on Wikimedia Commons, public domain",
+          "url": "https://commons.wikimedia.org/wiki/File:Sepolcro_scipioni,_iscrizione_A,_scipione_barbato.gif"
+        }
+      },
+      "object": {
+        "name": "Epitaph of L. Cornelius Scipio Barbatus, cut on the front of his sarcophagus",
+        "corpus": [
+          "Wilmanns, Exempla 537",
+          "Allen, Remnants of Early Latin 74",
+          "CIL I 29–30 (1st ed.), as cited by Allen"
+        ],
+        "date": "Cut at least fifty years after the burial, in Allen's judgement; Barbatus was consul in 298 BC and censor in 290",
+        "findspot": "The tomb of the Scipios, by the Via Appia outside the Porta Capena",
+        "now": "Vatican Museums",
+        "figure": {
+          "src": "art/desk/barbatus-samnio.svg",
+          "alt": "Drawing of the four cut lines of the epitaph, after Sandys' facsimile, with the start of line 4, SAMNIO CEPIT, enlarged and the place after SAMNIO marked: no letter is cut there.",
+          "credit": "Drawn by us after J. E. Sandys' facsimile (1913, public domain). Letter forms, and the spaces opened after SAMNIO and after LOVCANA, are ours; the last A of line 2 follows the editions; the mark after LOVCANA is drawn as the facsimile shows it."
+        },
+        "shown": "CORNELIVS LVCIVS SCIPIO BARBATVS GNAIVOD PATRE\nPROGNATVS FORTIS VIR SAPIENSQVE QVOIVS FORMA VIRTVTEI PARISVMA\nFVIT CONSOL CENSOR AIDILIS QVEI FVIT APVD VOS TAVRASIA CISAVNA\nSAMNIO CEPIT SVBIGIT OMNE LOVCANA (a damaged mark follows) OPSIDESQVE ABDOVCIT",
+        "transcription": "Cornelius Lucius Scipio Barbatus Gnaivod patre\nprognatus fortis vir sapiensque quoius forma virtutei parisuma\nfuit consol censor aidilis quei fuit apud vos Taurasiaᵐ Cisaunaᵐ\nSamnio cepit subigit omneᵐ Loucanam opsidesque abdoucit",
+        "transcription_note": "Words and spelling as Allen prints no. 74 (b), without his verse accents, divided into the stone's four lines after Sandys' facsimile. His small raised m supplies a final consonant not written on the stone.",
+        "lang": "la",
+        "translation": "Cornelius Lucius Scipio Barbatus, born of Gnaeus his father, a brave man and a wise, whose looks matched his virtue; who was consul, censor and aedile among you. He took Taurasia, Cisauna, Samnio; he subdued all Lucania and led away hostages."
+      },
+      "prompt": "SAMNIO has no final M or D. How is it to be read?",
+      "choices": [
+        {
+          "id": "a",
+          "text": "Samnio(m), accusative: he took Taurasia, Cisauna and Samnium."
+        },
+        {
+          "id": "b",
+          "text": "Samnio, ablative."
+        },
+        {
+          "id": "c",
+          "text": "(in) Samnio: he took Taurasia and Cisauna in Samnium."
+        }
+      ],
+      "answer": {
+        "kind": "disputed",
+        "printed": "b",
+        "printed_by": "Wilmanns 1873, no. 537 n. 6",
+        "positions": [
+          {
+            "choice": "a",
+            "who": "Ritschl, as Allen reports him",
+            "cites": [
+              "Allen, Remnants of Early Latin, no. 74, note, p. 23"
+            ]
+          },
+          {
+            "choice": "b",
+            "who": "Mommsen, as Allen reports him; Wilmanns. Allen notes that as an ablative it would mean 'out of Samnium' rather than 'in Samnium'",
+            "cites": [
+              "Allen, Remnants of Early Latin, no. 74, note, p. 23",
+              "Wilmanns, Exempla inscriptionum Latinarum no. 537, n. 6"
+            ]
+          },
+          {
+            "choice": "c",
+            "who": "Smith's Dictionary, which renders the line 'Taurasiam, Cisaunam (in) Samnio cepit'",
+            "cites": [
+              "Smith, Dictionary of Greek and Roman Biography and Mythology (1873 printing), s.v. Scipio no. 5"
+            ]
+          }
+        ]
+      },
+      "reveal": [
+        {
+          "id": "desk-barbatus-samnio-r1",
+          "text": "Wilmanns prints SAMNIO as cut and calls it an ablative: 'casus sextus est', the sixth case. Allen adds a small m to Taurasia, Cisauna and omne, his sign for an unwritten final consonant, adds nothing to Samnio, and leaves the case open.",
+          "cites": [
+            "Wilmanns, Exempla inscriptionum Latinarum no. 537, n. 6",
+            "Allen, Remnants of Early Latin, no. 74, p. 22",
+            "Allen, Remnants of Early Latin, Explanation of signs, p. 14"
+          ],
+          "confidence": "attested",
+          "quote": {
+            "la": "Casus sextus est.",
+            "en": "It is the sixth case.",
+            "en_src": "ours",
+            "cite": "Wilmanns, Exempla no. 537, n. 6"
+          }
+        },
+        {
+          "id": "desk-barbatus-samnio-r2",
+          "text": "Allen sets out the dispute. Ritschl took Samnio as accusative: Scipio took Samnium itself. Mommsen took it as ablative, arguing that it would be strange to name two unimportant places and then say he took the whole country.",
+          "cites": [
+            "Allen, Remnants of Early Latin, no. 74, note, p. 23"
+          ],
+          "confidence": "attested"
+        },
+        {
+          "id": "desk-barbatus-samnio-r3",
+          "text": "Neither reading is free of trouble. As an ablative, Allen notes, Samnio would mean 'out of Samnium', partitively, rather than 'in Samnium', and one misses the final d of the old ablative, which this stone writes in Gnaivod. Final m is often left unwritten in the older inscriptions; Allen says it is much more constantly written after about 200 BC.",
+          "cites": [
+            "Allen, Remnants of Early Latin, no. 74, note, p. 23",
+            "Allen, Remnants of Early Latin, Introduction §19, p. 7",
+            "Allen, Remnants of Early Latin, Introduction §33, p. 9"
+          ],
+          "confidence": "attested"
+        },
+        {
+          "id": "desk-barbatus-samnio-r4",
+          "text": "Smith's Dictionary renders the line 'Taurasiam, Cisaunam (in) Samnio cepit', and the English of this campaign's scene follows Smith. Allen and Wilmanns supply no preposition.",
+          "cites": [
+            "Smith, Dictionary of Greek and Roman Biography and Mythology (1873 printing), s.v. Scipio no. 5",
+            "Allen, Remnants of Early Latin, no. 74, p. 22",
+            "Wilmanns, Exempla inscriptionum Latinarum no. 537"
+          ],
+          "confidence": "attested"
+        },
+        {
+          "id": "desk-barbatus-samnio-r5",
+          "text": "The editions differ at the next word. Allen and Wilmanns print the word with a final m (Allen: Loucanam); Smith, from Orelli, prints LOVCANA; the facsimile shows a damaged mark after the A.",
+          "cites": [
+            "Allen, Remnants of Early Latin, no. 74, p. 22",
+            "Wilmanns, Exempla inscriptionum Latinarum no. 537",
+            "Smith, Dictionary of Greek and Roman Biography and Mythology (1873 printing), s.v. Scipio no. 5",
+            "Sandys, 'Epigraphy' (1913), facsimile on Wikimedia Commons"
+          ],
+          "confidence": "attested"
+        },
+        {
+          "id": "desk-barbatus-samnio-r6",
+          "text": "Wilmanns notes that his verse 1 and about twelve letters of verse 2 'erasae sunt'. In his division that is Cornelius Lucius Scipio Barbatus Gnaivod patre, the whole first line on the stone, which he prints in full. Mommsen, he says, thought an older elogium had once been cut there.",
+          "cites": [
+            "Wilmanns, Exempla inscriptionum Latinarum no. 537 and n. 3"
+          ],
+          "confidence": "attested",
+          "quote": {
+            "la": "versus 1 et duodecim fere litterae v. 2 erasae sunt. … Olim ibi antiquius elogium incisum fuisse putat Mommsenus.",
+            "en": "Verse 1 and about twelve letters of verse 2 are erased. … Mommsen thinks an older elogium was once cut there.",
+            "en_src": "ours",
+            "cite": "Wilmanns, Exempla no. 537 and n. 3"
+          }
+        }
+      ],
+      "verified": {
+        "by": "checker agent",
+        "date": "2026-11-28",
+        "notes": "Drafted by the researcher agent; verified by the checker agent in three passes (28 Nov 2026) against Allen, Remnants of Early Latin (Commons scan, pp. 7, 9, 14, 22–23), Wilmanns, Exempla no. 537 (Commons scan, p. 144), Smith's Dictionary s.v. Scipio 5 (Perseus) and Sandys' facsimile (Commons). Fixed: Allen leaves the case of Samnio open (only Wilmanns n. 6 calls it ablative); the 'from Samnium' gloss is Allen's comment, not Mommsen's; Wilmanns' 'versus 1 et duodecim fere litterae v. 2 erasae sunt' is the whole first stone line in his verse division, not an erased blank; Loucanam/LOVCANA set out; choice 'Samnio(d)' cut as held by no one. Corpus shown: Wilmanns 537, Allen 74, CIL I 29–30 (1st ed.) as cited by Allen. Not opened, so not shown: CIL VI 1284, 1285, 31587, 31588, 37039a and AE 1991, 71; 1997, 129 (Commons category listing only); EDCS, EDR, ILLRP, ILS (hosts refused). Drawing measured against the facsimile; the overview lettering is 15 units, a picture of the layout, with the text given in type below."
+      }
+    }
+  ]
+}

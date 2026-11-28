@@ -155,3 +155,39 @@ Without `route` the move is drawn as a straight line labelled "the line is ours"
 ```
 
 Every block that states a fact needs `cites` and `confidence`. Card and block ids are what Grumpa's "knew it / new to me / dispute" taps refer to, so never reuse or renumber an id once shipped.
+
+## Source Desk puzzles
+
+Listed in `index.json` under `"desk": ["desk/samnites.json", …]`; each file is `{"puzzles": [<puzzle>…]}`. A puzzle opens on the Desk (`#/desk`) once its `scene` has a laurel, and is offered after that scene as "A document from this campaign", before "On to [next scene]". Everything is tap-only.
+
+```json
+{
+  "id": "desk-…",
+  "type": "restore | legend | interpolation | place",
+  "title": "Short title",
+  "scene": "samnites-05-barbatus",
+  "tier": 2,
+  "status": "draft | checked",
+  "verified": { "by": "checker agent", "date": "YYYY-MM-DD", "notes": "…" },
+  "sources": { "Key": { "label": "…", "url": "…" } },
+  "object": {
+    "name": "…", "corpus": ["CIL I 29", "…"], "date": "…", "findspot": "…", "now": "…",
+    "figure": { "src": "art/desk/….svg", "alt": "…", "credit": "…" },
+    "shown": "the text as it stands before answering (with the gap)",
+    "transcription": "the full text as the edition prints it, shown after answering",
+    "lang": "la | osc | grc",
+    "translation": "English, ours"
+  },
+  "prompt": "One short question.",
+  "choices": [{ "id": "a", "text": "…" }],
+  "passage": [{ "id": "p1", "text": "…" }],
+  "answer": { "kind": "single", "choice": "a" },
+  "reveal": [<block>…]
+}
+```
+
+- `choices`: 3–4 readings or positions. For `interpolation`, `passage` holds the sentences, each a tap target; any `choices` not in the passage (such as "None of them") are offered as well.
+- `answer`: `single` names the reading the evidence settles. Where scholars disagree, use `{"kind": "disputed", "printed": "<choice>", "printed_by": "edition", "positions": [{"choice", "who", "cites"}…]}`: no choice is marked simply right; the named positions are shown, with the one the editors print.
+- `object.corpus`: only numbers seen in a record or edition actually opened; anything seen only in a secondary listing says so.
+- `reveal` blocks are ordinary blocks with `cites` and `confidence`; Grumpa can mark or dispute them like any passage. Puzzle ids start with `desk-`, so disputes from the Desk are told apart from scene passages.
+- Draw inscriptions and legends as SVG in `art/desk/` (`tools/desk/draw.py`, then `tools/fonts/embed_font.py`). Draw only what the edition or facsimile shows; letter forms and placement we could not see are ours and say so.
