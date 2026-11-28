@@ -134,6 +134,7 @@ const HELP = [
   'Tap the † at the end of any passage to see its sources and how firm it is: Attested, Scholarly inference, Reconstructed, or Counterfactual. From there you can mark it Knew it or New to me, or dispute it. Disputes are saved in your Notebook and sent to the server. Each one is checked against the sources, and the game is corrected where you are right.',
   'A finished scene earns a laurel, and its cards go to your Codex. Cards are graded Canon, Specialist or Frontier, from the familiar narrative sources to recent excavation and current debate.',
   'Each campaign page keeps your counsel beside what happened, decision by decision.',
+  'When you finish a scene you can go on to the next by the campaign map, which shows where and when the next scene falls; the line drawn between two places is ours unless a source gives the route. After a scene the Source Desk may also hold a document from the campaign, an inscription, a coin or a passage of text, for you to read for yourself; where scholars disagree, it shows their readings and which one the editors print. After any decision you can add your reasoning; it is kept with your counsel on the campaign page.',
   'Text size is in Settings. Progress saves after every choice and follows you between your phone and computer.'
 ];
 
