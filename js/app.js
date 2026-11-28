@@ -50,6 +50,8 @@ function applyTextSize() {
 async function route() {
   const [, view, id] = (location.hash || '#/').split('/');
   document.body.dataset.palette = 'study';
+  // A sources sheet or picture viewer left open belongs to the page being left.
+  document.querySelectorAll('.sheet-wrap, .viewer').forEach((el) => el.remove());
   window.scrollTo(0, 0);
   try {
     if (view === 'wing') return renderWing(id);
@@ -59,6 +61,7 @@ async function route() {
     if (view === 'notebook') return renderNotebook();
     if (view === 'settings') return renderSettings();
     if (view === 'help') return renderHelp();
+    if (view === 'on') return await renderOn(id);
     return renderHome();
   } catch (e) {
     app.innerHTML = `<main class="page"><p>Something went wrong loading this page.</p><p class="quiet">${esc(e.message)}</p><a class="btn" href="#/">Back to the study</a></main>`;
@@ -393,13 +396,112 @@ function sceneFooter(sc, prog) {
   if (step.kind === 'decision' && !prog.choices[step.id]) return restart;
   if (prog.step < sc.steps.length - 1) return `<button class="btn primary" data-next>Continue</button>${restart}`;
   if (!prog.done) return `<button class="btn primary" data-finish>Close the scene</button>${restart}`;
+  const next = nextScene(sc);
+  const onward = next ? `<a class="btn primary" href="${sc.transition && findCampaign(sc.campaign).c?.map ? `#/on/${sc.id}` : `#/scene/${next.id}`}">On to ${esc(next.title)}</a>` : '';
   return `<div class="done">${laurel(40)}<p>Scene complete. Its cards are in your Codex.</p>
+    ${onward}
     <a class="btn" href="${findCampaign(sc.campaign).c?.map ? `#/campaign/${sc.campaign}` : `#/wing/${sc.wing}`}">${findCampaign(sc.campaign).c?.map ? 'Back to the campaign' : 'Back to the era'}</a> <button class="btn quiet-btn" data-replay>Play again</button></div>`;
 }
 
+// The next playable scene in the same campaign, if any.
+function nextScene(sc) {
+  const { c } = findCampaign(sc.campaign);
+  if (!c) return null;
+  const list = c.scenes.filter((s) => s.file);
+  const i = list.findIndex((s) => s.id === sc.id);
+  return i >= 0 ? list[i + 1] || null : null;
+}
+
+// ---------- intermission: the campaign map between two scenes ----------
+// Started by his tap on "On to …"; Skip always shows the end at once; reduced motion shows only the end.
+
+async function renderOn(id) {
+  const sc = await scene(id);
+  const { w, c } = findCampaign(sc.campaign);
+  const next = nextScene(sc);
+  const map = c && INDEX.maps[c.map];
+  if (!next || !map || !sc.transition) { location.hash = next ? `#/scene/${next.id}` : `#/campaign/${sc.campaign}`; return; }
+  document.body.dataset.palette = w.palette;
+  const from = c.scenes.find((s) => s.id === id);
+  const t = sc.transition;
+  const located = (p) => p && !p.unlocated && 'lon' in p;
+  const moving = located(from.site) && located(next.site);
+  const pts = moving ? (t.route ? [from.site, ...t.route.points, next.site] : [from.site, next.site]).map((p) => project(map, p)) : [];
+  const [x0, y0] = pts[0] || [];
+  const [x1, y1] = pts[pts.length - 1] || [];
+  const dot = (s, cls) => s.site && located(s.site)
+    ? (() => { const [x, y] = project(map, s.site); return `<span class="pin scene-pin ${cls}" style="left:${x}%;top:${y}%" aria-hidden="true"><span class="dot">${c.scenes.indexOf(s) + 1}</span></span>`; })()
+    : '';
+
+  app.innerHTML = `
+  <main class="page intermission">
+    ${backLink(`#/campaign/${c.id}`, 'The campaign map')}
+    <p class="eyebrow">On to the next scene</p>
+    <h1>${esc(next.title)}</h1>
+    <p class="inter-date"><span data-date>${esc(from.date || '')}</span></p>
+    <div class="map-wrap inter-map">
+      <img src="${esc(map.src)}" alt="${esc(map.alt)}" class="map-img">
+      ${moving ? `<svg class="inter-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="${pts.map(([x, y]) => `${x},${y}`).join(' ')}" class="${t.route ? 'sourced' : 'ours'}"/></svg>` : ''}
+      ${dot(from, 'done')}${dot(next, 'next')}
+      ${moving ? `<span class="inter-marker" style="left:${x0}%;top:${y0}%" aria-hidden="true"></span>` : ''}
+    </div>
+    ${moving && !t.route ? '<p class="line-key"><span class="swatch" aria-hidden="true"></span>the line is ours</p>' : ''}
+    <div class="inter-caption" hidden>
+      ${renderBlock(sc, t)}
+      ${t.route ? renderBlock(sc, t.route) : ''}
+    </div>
+    <div class="inter-actions">
+      <button class="btn" data-skip>Skip</button>
+      <a class="btn primary" href="#/scene/${next.id}" data-begin hidden>Begin ${esc(next.title)}</a>
+      <a class="btn quiet-btn" href="#/campaign/${c.id}">Back to the campaign</a>
+    </div>
+  </main>`;
+  bindBlocks(sc);
+
+  const marker = app.querySelector('.inter-marker');
+  const anims = [];
+  const end = () => {
+    anims.forEach((a) => { try { a.finish(); } catch {} });
+    if (marker) { marker.style.left = `${x1}%`; marker.style.top = `${y1}%`; }
+    app.querySelector('[data-date]').textContent = next.date || '';
+    app.querySelector('.inter-caption').hidden = false;
+    app.querySelector('[data-skip]').hidden = true;
+    app.querySelector('[data-begin]').hidden = false;
+  };
+  app.querySelector('[data-skip]').addEventListener('click', end);
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!moving || still || !marker.animate) return end();
+  const dur = 2600;
+  anims.push(marker.animate(pts.map(([x, y]) => ({ left: `${x}%`, top: `${y}%` })), { duration: dur, easing: 'ease-in-out', fill: 'forwards' }));
+  anims[0].onfinish = end;
+}
+
+// Staged decisions are presentation only: they rearrange blocks the scene already has.
+const letterBlocks = (sc) => new Set(sc.steps.filter((x) => x.stage === 'letter').flatMap((x) => x.letter.blocks));
+
+const SEAL = `<svg class="seal" viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="26" fill="#8e2a1c"/><circle cx="30" cy="30" r="19" fill="none" stroke="#5e1a11" stroke-width="2"/><path d="M8 22 Q2 30 8 38 M52 22 Q58 30 52 38" stroke="#8e2a1c" stroke-width="5" fill="none"/></svg>`;
+
+function renderCouncil(sc, s, chosen) {
+  const seats = s.council.seats;
+  const pos = ['top', 'left', 'right', 'bottom'];
+  // The player's seat goes nearest the reader, at the bottom.
+  const ordered = [...seats.filter((x) => !x.you), ...seats.filter((x) => x.you)];
+  return `<figure class="council" aria-label="The council: ${esc(seats.map((x) => x.label).join(', '))}">
+      ${ordered.map((x, i) => `<div class="seat seat-${x.you ? 'bottom' : pos[i]} ${x.you ? 'you' : ''}">
+        ${x.you ? `<span class="seat-portrait">${grumpa(sc.outfit || 'study', { size: 56 })}</span>` : ''}
+        <span><strong>${esc(x.label)}</strong>${x.note ? `<span class="seat-note">${esc(x.note)}</span>` : ''}</span></div>`).join('')}
+      <div class="table">${chosen ? 'Your counsel is on the table' : 'The counsel on the table is below'}</div>
+      <figcaption>${esc(s.council.caption || 'Who sat where is ours.')}</figcaption>
+    </figure>`;
+}
+
 function renderStep(sc, s, prog) {
-  if (s.kind === 'brief') return `<section class="step brief" id="step-${s.id}">
-      <h3 class="speaker">${esc(s.speaker)}</h3>${s.blocks.map((b) => renderBlock(sc, b)).join('')}</section>`;
+  if (s.kind === 'brief') {
+    const letters = letterBlocks(sc);
+    return `<section class="step brief" id="step-${s.id}">
+      <h3 class="speaker">${esc(s.speaker)}</h3>${s.blocks.map((b) => letters.has(b.id) ? `<div class="letter-sheet">${renderBlock(sc, b)}</div>` : renderBlock(sc, b)).join('')}</section>`;
+  }
   if (s.kind === 'reveal') return `<section class="step reveal" id="step-${s.id}">
       <h3 class="speaker">${esc(s.title)}</h3>${s.blocks.map((b) => renderBlock(sc, b)).join('')}</section>`;
   if (s.kind === 'cards') return `<section class="step cards" id="step-${s.id}">
@@ -421,16 +523,20 @@ function renderStep(sc, s, prog) {
     }) : [];
     const mapHtml = map ? `<div class="decision-map">${renderMap(map, pins)}
         <p class="map-hint">${chosen ? 'The place of your counsel is marked.' : 'Tap a place on the map to see the counsel that concerns it, or choose below.'}${s.map.caption ? `&nbsp;${srcButton(s.map.caption)}` : ''}</p></div>` : '';
-    if (!chosen) return `<section class="step decision" id="step-${s.id}">
+    const stage = s.stage || 'default';
+    const council = stage === 'council' ? renderCouncil(sc, s, chosen) : '';
+    if (!chosen) return `<section class="step decision stage-${stage}" id="step-${s.id}">
         ${count}<h3 class="prompt">${esc(s.prompt)}</h3>
-        ${mapHtml}
+        ${mapHtml}${council}
+        ${stage === 'letter' ? '<p class="eyebrow options-head">Your reply</p>' : ''}
         ${s.options.map((op) => `<button class="option" data-choose="${s.id}:${op.id}" ${op.place ? `data-at="${op.place}"` : ''}>${esc(op.label)}</button>`).join('')}
         <button class="link-btn" data-allopts hidden>Show all the counsel</button></section>`;
     const why = reasonFor(getState(), sc.id, s.id, o.id);
-    return `<section class="step decision chosen" id="step-${s.id}">
+    const sealed = stage === 'letter';
+    return `<section class="step decision chosen stage-${stage}" id="step-${s.id}">
         ${count}<h3 class="prompt">${esc(s.prompt)}</h3>
-        ${mapHtml}
-        <div class="your-choice"><span class="eyebrow">Your counsel</span><p>${esc(o.label)}</p>
+        ${mapHtml}${council}
+        <div class="your-choice ${sealed ? 'sealed' : ''}">${sealed ? SEAL : ''}<span class="eyebrow">${sealed ? `Your reply${s.letter.to ? ` to ${esc(s.letter.to)}` : ''}, sealed` : 'Your counsel'}</span><p>${esc(o.label)}</p>
         <p class="kind kind-${o.kind}">${o.kind === 'counterfactual' ? '<span class="cf-tag">Counterfactual</span> ' : ''}${esc(o.kind_note || '')}</p>
         ${why ? `<p class="reason-text"><span class="eyebrow">Your reasoning</span>${esc(why)}</p>` : ''}
         <button class="link-btn" data-reason-open>${why ? 'Edit your reasoning' : 'Add your reasoning'}</button>
@@ -510,6 +616,7 @@ function findBlock(sc, id) {
     if (s.options) for (const o of s.options) { const b = walk(o.consequence); if (b) return b; }
   }
   for (const c of sc.cards || []) { const b = walk(c.blocks); if (b) return b; }
+  if (sc.transition) { const b = walk([sc.transition, sc.transition.route].filter(Boolean)); if (b) return b; }
   return null;
 }
 

@@ -68,6 +68,10 @@ Played in order. Kinds:
 
 - `{"kind": "brief", "id", "speaker", "blocks": [<block>…]}` — narration or a character speaking.
 - `{"kind": "decision", "id", "prompt", "options": [<option>…], "outcome": <block>, "map"?: {…}}` — Grumpa chooses; the chosen option's consequence is shown, and the choice is saved. `outcome` is one short block saying what was actually done; the campaign screen shows it beside his counsel. Optional `map` makes the decision answerable from a map: `{"id": "samnium", "places": [{"id", "label", "lon", "lat", "pleiades"}…], "caption": <block>}`; each option with a `place` is shown when that place is tapped. A place with no known site has no lon/lat: give `"unlocated": true`, the position of its drawn label box as `"at": [x%, y%]` and its size as `"box": [w%, h%]`, and never draw it as a point.
+  Optional `stage` changes how a decision is presented; it is presentation only and adds no claims. Omit it for the plain layout.
+  - `"stage": "letter"` with `"letter": {"blocks": ["b2-1"], "to": "your son"}`: the named blocks of an earlier brief are shown as a letter on parchment, and his chosen reply is shown sealed. Any Counterfactual tag stays visible.
+  - `"stage": "council"` with `"council": {"seats": [{"label": "Samnites", "note": "with Gellius Egnatius", "you": true}, {"label": "Gauls"}…], "caption": "Who sat where is ours."}`: 2–4 seats round a table, his portrait at the seat marked `you`. Seat labels must name only parties the scene's own blocks already attest; never attribute an option to a seat unless a source does.
+  - `"stage": "map"`: required exactly when the decision has a `map`. The plain list of options is always shown as well.
 - `{"kind": "reveal", "id", "title", "blocks": [<block>…]}` — what happened, with sources.
 - `{"kind": "cards", "id", "title", "cards": ["card-id", …]}` — the deeper cut; these cards unlock in the Codex.
 
@@ -113,6 +117,27 @@ Drawings and maps live in `art/` as SVG; keep labels at 19 px or more in a 760-w
   "consequence": [<block>…]
 }
 ```
+
+### Transition
+
+Optional, on any scene but the last playable one in a campaign that has a `map`. When the scene is finished, "On to [next scene]" plays the campaign map: a marker moves from this scene's `site` to the next scene's, the date changes from one scene's `date` to the next's, and the caption appears with its own †. Skip is always shown; under reduced motion only the end state is shown.
+
+```json
+"transition": {
+  "id": "transition",
+  "text": "One line, in the scene's voice.",
+  "cites": ["Livy 9.12.9"],
+  "confidence": "attested | inferred | reconstructed",
+  "route": {
+    "id": "transition-route",
+    "text": "One line saying what route is drawn and whose it is.",
+    "cites": ["…"], "confidence": "attested | inferred | reconstructed",
+    "points": [{ "label": "…", "lon": 0, "lat": 0, "pleiades": 0 }]
+  }
+}
+```
+
+Without `route` the move is drawn as a straight line labelled "the line is ours". Give a `route` only where a source gives the way taken; its points are intermediate places between the two sites, with Pleiades positions. An unlocated site (a labelled box) never gets an animated point: if either site is unlocated, only the caption is shown.
 
 ### Card
 

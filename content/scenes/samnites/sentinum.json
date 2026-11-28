@@ -105,6 +105,8 @@
       "kind": "decision",
       "id": "d1",
       "prompt": "The four peoples must settle how to camp and how to fight the consuls. What do you advise?",
+      "stage": "council",
+      "council": {"seats": [{"label": "Samnites", "note": "with Gellius Egnatius", "you": true}, {"label": "Gauls"}, {"label": "Etruscans"}, {"label": "Umbrians"}], "caption": "Who sat where is ours."},
       "options": [
         {
           "id": "split",
