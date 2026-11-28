@@ -54,6 +54,10 @@ Diagrams and maps: every scene carries at least one drawn diagram or map whereve
 - Draw only what the source says. Where it is silent (scale, direction, which side, numbers), leave it out or mark it as ours in the caption. The caption says it is a diagram of the source's words, names what is our guess, cites the passage, and gives alt text; confidence is `reconstructed`.
 - Real sites on maps come from Pleiades (ids in the cites); unlocated places are labelled boxes, never points. The checker verifies a drawing element by element against its passage, like any other claim, and it is looked at in an iPhone screenshot before it ships.
 
+### When a diagram earns steps
+
+Build a diagram in steps (`figure.steps`, see `content/SCHEMA.md`) only for a set piece where the sequence is the point: the reader cannot understand it from the finished picture without knowing what happened first (the Romans entering the Caudine trap and finding both ends shut; a battle line that changes as reserves come in; the stages of a rite). Follow the source's own order, one step per thing the source says happened, and cite each step to its sentence. Do not step a map, a single object, a plan, or anything whose order would be our invention. Everything else stays static.
+
 ## Readability (hard rules)
 
 Body text ≥ 20 px with a size control to 28 px; serif for reading; high contrast; tap targets ≥ 48 px; no swipes, drags, double-taps or timers; autosave after every choice.

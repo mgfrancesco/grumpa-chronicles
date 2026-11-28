@@ -103,6 +103,8 @@ Only the Counterfactual tag shows on the page; the confidence label, cites and `
 }
 ```
 
+A drawing can be built in steps. Add `"steps": [<block>…]` to the figure, one caption block per step, in order (ids such as `b1-trap-s1`). In the SVG, mark each step's group `data-step="n"` (n from 1); anything unmarked is the base, shown from the start. A group that should leave at a later step also takes `data-step-end="m"`. He taps Next to add each step and Show all to finish it; nothing advances on its own. The picture viewer and reduced-motion mode show the full diagram. The block's own `text` stays the caption of the whole diagram. Each step caption has its own cites and confidence, and the checker verifies each step's elements against its passage.
+
 Drawings and maps live in `art/` as SVG; keep labels at 19 px or more in a 760-wide viewBox so they stay readable on a phone. Photos must be public domain or openly licensed (CC0, CC BY, CC BY-SA), with the licence confirmed on the file page and credited in `credit`. Maps take ancient site positions from Pleiades (`isawnyu/pleiades.datasets` on GitHub, `data/gis/places.csv`) and cite the Pleiades ids.
 
 ### Option

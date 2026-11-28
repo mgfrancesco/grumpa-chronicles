@@ -1,5 +1,5 @@
 """Check content files against the rules in CLAUDE.md. Run: python3 tools/validate.py"""
-import json, sys, pathlib
+import json, re, sys, pathlib
 root = pathlib.Path(__file__).resolve().parent.parent / 'content'
 idx = json.load(open(root / 'index.json'))
 problems = []
@@ -26,6 +26,12 @@ for w in idx['wings']:
                 if f and not f.get('alt'): problems.append(f"{sc['id']}:{b['id']} figure without alt text")
                 if f and f.get('src', '').startswith('http') and not f.get('credit'): problems.append(f"{sc['id']}:{b['id']} external figure without credit")
                 if f and not f.get('src', '').startswith('http') and not (root.parent / f['src']).exists(): problems.append(f"{sc['id']}:{b['id']} missing file {f['src']}")
+                if f and f.get('steps'):
+                    for s in f['steps']: check(s, b['id'] + ' step')
+                    svg = (root.parent / f['src']).read_text() if (root.parent / f['src']).exists() else ''
+                    have = {int(x) for x in re.findall(r'data-step="(\d+)"', svg)}
+                    want = set(range(1, len(f['steps']) + 1))
+                    if have != want: problems.append(f"{sc['id']}:{b['id']} stepped figure: SVG has data-step {sorted(have)}, captions need {sorted(want)}")
                 q = b.get('quote')
                 if q and not all(q.get(k) for k in ('la', 'en', 'en_src', 'cite')): problems.append(f"{sc['id']}:{b['id']} incomplete quote")
                 if q and q.get('en_src') not in ('Roberts 1912', 'ours'): problems.append(f"{sc['id']}:{b['id']} quote en_src must be 'Roberts 1912' or 'ours'")

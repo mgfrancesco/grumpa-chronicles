@@ -14,8 +14,8 @@
   "status": "checked",
   "verified": {
     "by": "checker agent, two passes",
-    "date": "2026-11-15",
-    "notes": "Transition caption (28 Nov 2026): drafted by the researcher agent and verified by the checker agent in two passes against Livy (Perseus lat3 Conway–Walters, lat2 Weissenborn–Müller, eng3 Roberts) and Diodorus books 18–20 (Perseus grc6). No route: no source opened gives the way taken between this scene's site and the next, so the map draws a straight line labelled as ours. First pass: the double treachery betrayed the garrison and the town, not the garrison twice; the garrison was caught leaving on the road; locator corrected to 9.12.4 (the defection) and 9.16.2–9. Final review (17 Nov 2026, checker agent on Fable, 62 blocks, 3 drawings and 9 quotations, sources reopened): no errors; eight small fixes (d1-outcome's cite, 'by now' for iam at 9.3.5, the 600 equites marked as Livy's figure, Cicero's 'people and Senate', the envoys tag narrowed to Livy and Appian, b1-1 reworded, drawing footers to 19 px). Perseus lat3 numbers 9.3.4–13 one low; the scene follows Weissenborn–Müller. Not reopened: Salmon 1929, Horsfall 1982, Carroll 2025, museum records and photo licences. Voice pass (15 Nov 2026, checker agent, three passes): briefs, consequences and kind_notes rewritten in the scene's voice per CLAUDE.md; ids and confidence unchanged; cites unchanged except Livy 9.9.14 added to d1-envoys-1. Checker compared old and new wording for claims made stronger than the source, and checked Appian, Samn. 4 (Perseus grc2, Mendelssohn) as the other full narrative; Dio and Zonaras could not be opened. Hedges kept in the scene's voice: Herennius' reasons and the council's rejection of the middle course 'it is said', after Livy 9.3.9 dicitur advectus… ita ferme locutus, and placed later, at the camp, not at the letter (d1-yoke-1 was wrong on this in the first draft); r1-1 'it is said' restored for the wagon; b3-4 'the account says nothing of you at this tribunal'. d1-envoys-1 now gives Postumius' next sentence (9.9.14 neque vos tulissetis nec nos spopondissemus: the Senate would not have let it pass, nor would he and the other sponsors have pledged it), so d1-envoys-2 no longer says no source answers. New card card-appian-herennius gives Appian's version as a named position: no letters, the consuls already surrendered (4.2), both counsels given at once with release preferred (4.3), the middle course the son's own with equites held as hostages until the people ratifies (4.4), the old man weeping and driving home (4.5); Appian does not name him. Greek quotation from Mendelssohn, English and Italian ours. Final pass confirmed all. Restructure pass (15 Nov 2026, checker agent, three passes): trimmed for play; moved verbatim into new cards card-nola-tomb, card-roman-camp, card-pontius-precedents (b1-nola, r1-3, r1-6, r2-2), b1-map into card-where; reworded b1-2, r1-3 ('Pontius's terms'), r2-1 (release, Livy 9.11.13), r2-2 ('Pontius listed'); new decision outcomes d1-outcome, d2-outcome. Checker found the trim had removed the sponsio (r1-4, restored to r1) and the release of the sponsors (restored in r2-1); all fixes confirmed against Livy lat3. First pass found 12 errors and 2 incomplete blocks; second pass confirmed the fixes and corrected the 9.6.6 textual note. Latin checked against Perseus lat2 (Weissenborn–Müller), lat3 (Conway–Walters) and lat4; OCR typos ignored. Livy 9.6.6: manuscripts 'fasces lictores' (Roberts), Weissenborn–Müller 'fasces lictoribus', Conway–Walters after Hertz delete; the scene avoids the disputed words. Cicero Off. 3.109: Perseus prints 'Nurnicius', an OCR error; Miller's Loeb reads Numicius. Roberts 1912 prints 'Claudium' for Caudium at 9.5.2; corrected in our English, and his sentence is truncated after 'sponsio'. Salmon 1929 and Horsfall 1982 read through their visible abstracts and footnotes only. Figures (roads map, trap diagram, yoke, Cicero photo) checked in two further passes: Beneventum relabelled Maleventum (Livy 9.27.14); no road drawn beyond the Forks; rear barrier drawn generically per 9.2.10; Cicero date follows the museum (mid-1st c. BC), CC0 photo licence confirmed via a Commons mirror. Photo pass (13 Nov 2026, two checker passes): Nola-Cimitile painting, Getty cuirass 96.AC.232.b, Daniele 1778 plan and Tav. II, Arpaia photo, and Cicero now served from art/photos/. Checked against Carroll 2025 (pp. 136, 140–147), the Getty linked-data record, Livy 8.22.8, 8.23.1, 9.2.2–8, 9.4.3, 9.5.12–13, 9.42.6–7, the plate legends and the Commons licence pages. Fixed: Palaepolis garrison 327 not 326; Carroll's p. 147 reading of 'singulis vestimentis' replaces a comparison wrongly called ours; Symes not called a dealer; Pietrabbondante 'some of the pieces'; de Laurentiis credited as a Commons attribution (plate unsigned). Nola inventory given as 9363 on Matthew's decision (Wikidata and Commons categories 9363, one Commons filename 9364; MANN catalogue not reachable). Daniele's title and date rest on Commons metadata; the Heidelberg copy was not reachable. Cicero licence now confirmed on Commons directly."
+    "date": "2026-11-28",
+    "notes": "Stepped trap (28 Nov 2026): the diagram is built in five steps (figure.steps) in Livy's order, 9.2.8–13. Captions drafted by the researcher agent and verified by the checker agent element by element against Livy 9.2 in Perseus lat2 (Weissenborn–Müller) and lat3 (Conway–Walters with apparatus). The checker split the camp (9.2.12–13) from the way back (9.2.10) as separate events; 'a guard' replaced by 'a guarding force' for praesidium; the label 'a guard on the height' changed to 'a guard atop the pass' (in summo saltu; 'on the heights' is Roberts' wording). It also corrected b1-4 ('your men on the heights' is not in the Latin: one praesidium in summo saltu at 9.2.9, only sua obice armisque at 9.2.10; 'dug a camp … and wait' was looser than vallo circumdant, and the waiting is not in 9.2.7–13) and b1-trap (the stream is ours, aquosus says only well watered; posts, barriers' form, which end is which and the camp's place now marked ours). Reviewed and left as drawn: the track strip in the second defile (a way out through it, 9.2.8) and the width of the first defile. Unresolved: 'via alia per cavam rupem' (9.2.9); Oakley not opened. Transition caption (28 Nov 2026): drafted by the researcher agent and verified by the checker agent in two passes against Livy (Perseus lat3 Conway–Walters, lat2 Weissenborn–Müller, eng3 Roberts) and Diodorus books 18–20 (Perseus grc6). No route: no source opened gives the way taken between this scene's site and the next, so the map draws a straight line labelled as ours. First pass: the double treachery betrayed the garrison and the town, not the garrison twice; the garrison was caught leaving on the road; locator corrected to 9.12.4 (the defection) and 9.16.2–9. Final review (17 Nov 2026, checker agent on Fable, 62 blocks, 3 drawings and 9 quotations, sources reopened): no errors; eight small fixes (d1-outcome's cite, 'by now' for iam at 9.3.5, the 600 equites marked as Livy's figure, Cicero's 'people and Senate', the envoys tag narrowed to Livy and Appian, b1-1 reworded, drawing footers to 19 px). Perseus lat3 numbers 9.3.4–13 one low; the scene follows Weissenborn–Müller. Not reopened: Salmon 1929, Horsfall 1982, Carroll 2025, museum records and photo licences. Voice pass (15 Nov 2026, checker agent, three passes): briefs, consequences and kind_notes rewritten in the scene's voice per CLAUDE.md; ids and confidence unchanged; cites unchanged except Livy 9.9.14 added to d1-envoys-1. Checker compared old and new wording for claims made stronger than the source, and checked Appian, Samn. 4 (Perseus grc2, Mendelssohn) as the other full narrative; Dio and Zonaras could not be opened. Hedges kept in the scene's voice: Herennius' reasons and the council's rejection of the middle course 'it is said', after Livy 9.3.9 dicitur advectus… ita ferme locutus, and placed later, at the camp, not at the letter (d1-yoke-1 was wrong on this in the first draft); r1-1 'it is said' restored for the wagon; b3-4 'the account says nothing of you at this tribunal'. d1-envoys-1 now gives Postumius' next sentence (9.9.14 neque vos tulissetis nec nos spopondissemus: the Senate would not have let it pass, nor would he and the other sponsors have pledged it), so d1-envoys-2 no longer says no source answers. New card card-appian-herennius gives Appian's version as a named position: no letters, the consuls already surrendered (4.2), both counsels given at once with release preferred (4.3), the middle course the son's own with equites held as hostages until the people ratifies (4.4), the old man weeping and driving home (4.5); Appian does not name him. Greek quotation from Mendelssohn, English and Italian ours. Final pass confirmed all. Restructure pass (15 Nov 2026, checker agent, three passes): trimmed for play; moved verbatim into new cards card-nola-tomb, card-roman-camp, card-pontius-precedents (b1-nola, r1-3, r1-6, r2-2), b1-map into card-where; reworded b1-2, r1-3 ('Pontius's terms'), r2-1 (release, Livy 9.11.13), r2-2 ('Pontius listed'); new decision outcomes d1-outcome, d2-outcome. Checker found the trim had removed the sponsio (r1-4, restored to r1) and the release of the sponsors (restored in r2-1); all fixes confirmed against Livy lat3. First pass found 12 errors and 2 incomplete blocks; second pass confirmed the fixes and corrected the 9.6.6 textual note. Latin checked against Perseus lat2 (Weissenborn–Müller), lat3 (Conway–Walters) and lat4; OCR typos ignored. Livy 9.6.6: manuscripts 'fasces lictores' (Roberts), Weissenborn–Müller 'fasces lictoribus', Conway–Walters after Hertz delete; the scene avoids the disputed words. Cicero Off. 3.109: Perseus prints 'Nurnicius', an OCR error; Miller's Loeb reads Numicius. Roberts 1912 prints 'Claudium' for Caudium at 9.5.2; corrected in our English, and his sentence is truncated after 'sponsio'. Salmon 1929 and Horsfall 1982 read through their visible abstracts and footnotes only. Figures (roads map, trap diagram, yoke, Cicero photo) checked in two further passes: Beneventum relabelled Maleventum (Livy 9.27.14); no road drawn beyond the Forks; rear barrier drawn generically per 9.2.10; Cicero date follows the museum (mid-1st c. BC), CC0 photo licence confirmed via a Commons mirror. Photo pass (13 Nov 2026, two checker passes): Nola-Cimitile painting, Getty cuirass 96.AC.232.b, Daniele 1778 plan and Tav. II, Arpaia photo, and Cicero now served from art/photos/. Checked against Carroll 2025 (pp. 136, 140–147), the Getty linked-data record, Livy 8.22.8, 8.23.1, 9.2.2–8, 9.4.3, 9.5.12–13, 9.42.6–7, the plate legends and the Commons licence pages. Fixed: Palaepolis garrison 327 not 326; Carroll's p. 147 reading of 'singulis vestimentis' replaces a comparison wrongly called ours; Symes not called a dealer; Pietrabbondante 'some of the pieces'; de Laurentiis credited as a Commons attribution (plate unsigned). Nola inventory given as 9363 on Matthew's decision (Wikidata and Commons categories 9363, one Commons filename 9364; MANN catalogue not reachable). Daniele's title and date rest on Commons metadata; the Heidelberg copy was not reachable. Cicero licence now confirmed on Commons directly."
   },
   "sources": {
     "Livy": {
@@ -104,7 +104,7 @@
         },
         {
           "id": "b1-4",
-          "text": "They crossed the grassy, well-watered plain between the two defiles and found the far exit blocked with felled trees and heaped rock, your men on the heights. Turning back, they found the entrance closed as well. They have dug a camp beside the water and wait.",
+          "text": "They crossed the grassy, well-watered plain between the two defiles and found the far exit blocked with felled trees and heaped rock, and your guard at the top of the pass. Turning back, they found the way in shut as well, by a barrier and armed men. They have ringed a camp by the water with a rampart.",
           "cites": [
             "Livy 9.2.7–13"
           ],
@@ -112,14 +112,58 @@
         },
         {
           "id": "b1-trap",
-          "text": "The trap as Livy tells it: in through the first defile, across the plain, the far exit barred with felled trees and rock under a guard on the height, the way back closed by its own barrier and armed men. A diagram of his words; where the water ran is our guess, and whether the ground matches him is disputed (see The deeper cut).",
+          "text": "The trap as Livy tells it: in through the first defile, across the plain, the far exit barred with felled trees and rock under a guard at the top of the pass, the way back shut by its own barrier and armed men, the camp by the water. A diagram of his words: the stream, which end is which, the barriers' form, the posts and the camp's place are ours, and whether the ground matches him is disputed (see The deeper cut).",
           "cites": [
             "Livy 9.2.7–13"
           ],
           "confidence": "reconstructed",
           "figure": {
             "src": "art/scenes/caudine-trap.svg",
-            "alt": "Diagram: a grassy, watered plain ringed by mountains; on the right a narrower defile blocked with felled trees and rock under a Samnite guard; on the left the way in closed by a barrier and armed men; the Roman camp beside the water."
+            "alt": "Diagram: a grassy, watered plain ringed by mountains; on the right a narrower defile blocked with felled trees and rock under a Samnite guard; on the left the way in closed by a barrier and armed men; the Roman camp beside the water.",
+            "steps": [
+              {
+                "id": "b1-trap-s1",
+                "text": "The Roman column enters by the first defile and comes down into the plain. That it comes in from the left is ours.",
+                "cites": [
+                  "Livy 9.2.8",
+                  "Livy 9.2.9"
+                ],
+                "confidence": "reconstructed"
+              },
+              {
+                "id": "b1-trap-s2",
+                "text": "The column presses straight on, by the road through the middle of the plain, to the far defile. The line of the arrow is ours.",
+                "cites": [
+                  "Livy 9.2.7",
+                  "Livy 9.2.9"
+                ],
+                "confidence": "reconstructed"
+              },
+              {
+                "id": "b1-trap-s3",
+                "text": "They find the far defile blocked with felled trees and a mass of huge rocks. The enemy's trick is plain, and a guarding force is seen at the top of the pass; drawing it as two posts, one either side, is ours.",
+                "cites": [
+                  "Livy 9.2.9"
+                ],
+                "confidence": "reconstructed"
+              },
+              {
+                "id": "b1-trap-s4",
+                "text": "Hurrying back the way they came, they find that shut too, by its own barrier and armed men. The barrier's form, the armed men drawn as two posts, and the arrow's line are ours.",
+                "cites": [
+                  "Livy 9.2.10"
+                ],
+                "confidence": "reconstructed"
+              },
+              {
+                "id": "b1-trap-s5",
+                "text": "They halt without orders. When the consuls' tents go up, the men, unbidden, ring a camp near the water with a rampart; where it lies and its shape are ours.",
+                "cites": [
+                  "Livy 9.2.10–13"
+                ],
+                "confidence": "reconstructed"
+              }
+            ]
           }
         }
       ]

@@ -564,19 +564,75 @@ function renderBlock(sc, b) {
   const cf = b.confidence === 'counterfactual';
   return `<div class="block ${cf ? 'counterfactual' : ''}" data-block="${b.id}" data-scene="${sc.id}">
     ${cf ? '<span class="cf-tag">Counterfactual</span>' : ''}
-    ${b.figure ? renderFigure(b.figure) : ''}
+    ${b.figure ? renderFigure(b.figure, sc, b) : ''}
     <p class="${b.figure ? 'caption' : ''}">${esc(b.text)}&nbsp;${srcButton(b)}</p>
     ${b.quote ? renderQuote(b.quote) : ''}
   </div>`;
 }
 
-function renderFigure(f) {
+function renderFigure(f, sc, b) {
   const credit = f.credit ? `<span class="credit">${f.credit_url ? `<a href="${esc(f.credit_url)}" target="_blank" rel="noopener">${esc(f.credit)}</a>` : esc(f.credit)}</span>` : '';
-  return `<figure class="art ${f.kind === 'photo' ? 'photo' : ''}">
+  const stepped = f.steps && f.steps.length && sc;
+  return `<figure class="art ${f.kind === 'photo' ? 'photo' : ''} ${stepped ? 'stepped' : ''}" ${stepped ? `data-stepped="${esc(b.id)}" data-nsteps="${f.steps.length}"` : ''}>
+    ${stepped ? '<div class="svg-host" role="img" aria-label="' + esc(f.alt) + '"></div>' : ''}
     <img src="${esc(f.src)}" alt="${esc(f.alt)}" loading="lazy" onerror="this.closest('figure').hidden=true">
     ${credit}
+    ${stepped ? `<div class="step-ctl">
+      <p class="eyebrow step-of" aria-live="polite"></p>
+      ${f.steps.map((s, i) => `<div class="step-cap" data-cap="${i + 1}" hidden>${renderBlock(sc, s)}</div>`).join('')}
+      <div class="step-btns">
+        <button class="btn primary" data-step-next>Next</button>
+        <button class="btn" data-step-all>Show all</button>
+        <button class="btn" data-step-again hidden>Step through it</button>
+      </div></div>` : ''}
     ${tapHint()}
   </figure>`;
+}
+
+// ---------- diagrams built in steps ----------
+// Groups marked data-step="n" appear at step n (and stay, unless data-step-end says when they go).
+// He adds each step with Next; Show all jumps to the end; nothing advances on its own.
+// The viewer, and reduced-motion mode at the start, show the full diagram.
+
+const STEP_AT = {};   // block id -> current step, kept across re-renders of the scene
+const SVG_TEXT = {};  // src -> svg markup
+
+async function bindStepped(fig) {
+  const id = fig.dataset.stepped;
+  const n = Number(fig.dataset.nsteps);
+  const img = fig.querySelector('img');
+  const host = fig.querySelector('.svg-host');
+  try {
+    const src = img.getAttribute('src');
+    SVG_TEXT[src] = SVG_TEXT[src] || await (await fetch(src)).text();
+    host.innerHTML = SVG_TEXT[src];
+  } catch { fig.querySelector('.step-ctl').hidden = true; return; }
+  const svg = host.querySelector('svg');
+  svg.removeAttribute('role');
+  svg.setAttribute('aria-hidden', 'true');
+  img.hidden = true;
+  host.addEventListener('click', () => openFigure(img));
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (!(id in STEP_AT)) STEP_AT[id] = still ? n : 0;
+  const show = (k, fresh) => {
+    STEP_AT[id] = k;
+    svg.querySelectorAll('[data-step]').forEach((g) => {
+      const from = Number(g.dataset.step);
+      const to = g.dataset.stepEnd ? Number(g.dataset.stepEnd) : Infinity;
+      const on = from <= k && k <= to;
+      g.style.display = on ? 'inline' : 'none';
+      g.classList.toggle('step-in', Boolean(fresh) && on && from === k && !still);
+    });
+    fig.querySelectorAll('[data-cap]').forEach((c) => { c.hidden = Number(c.dataset.cap) !== k; });
+    fig.querySelector('.step-of').textContent = k === 0 ? `The ground · ${n} steps to add` : `Step ${k} of ${n}`;
+    fig.querySelector('[data-step-next]').hidden = k >= n;
+    fig.querySelector('[data-step-all]').hidden = k >= n;
+    fig.querySelector('[data-step-again]').hidden = k < n;
+  };
+  fig.querySelector('[data-step-next]').addEventListener('click', () => show(Math.min(n, STEP_AT[id] + 1), true));
+  fig.querySelector('[data-step-all]').addEventListener('click', () => show(n, false));
+  fig.querySelector('[data-step-again]').addEventListener('click', () => show(0, false));
+  show(STEP_AT[id], false);
 }
 
 function openFigure(img) {
@@ -608,7 +664,14 @@ function renderCard(sc, c) {
 }
 
 function findBlock(sc, id) {
-  const walk = (blocks) => blocks.find((b) => b.id === id);
+  const walk = (blocks) => {
+    for (const b of blocks) {
+      if (b.id === id) return b;
+      const s = b.figure && b.figure.steps && b.figure.steps.find((x) => x.id === id);
+      if (s) return s;
+    }
+    return undefined;
+  };
   for (const s of sc.steps) {
     if (s.blocks) { const b = walk(s.blocks); if (b) return b; }
     if (s.outcome && s.outcome.id === id) return s.outcome;
@@ -630,6 +693,7 @@ function bindBlocks(sc) {
   }));
   app.querySelectorAll('[data-about]').forEach((btn) => btn.addEventListener('click', () => openAbout(sc, findBlock(sc, btn.dataset.about))));
   app.querySelectorAll('.art img').forEach((img) => img.addEventListener('click', () => openFigure(img)));
+  app.querySelectorAll('[data-stepped]').forEach((fig) => bindStepped(fig));
   bindEnlarge();
 }
 

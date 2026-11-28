@@ -334,3 +334,17 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 .inter-caption { margin-top: 10px; }
 .inter-caption[hidden], .inter-actions [hidden] { display: none; }
 .inter-actions { margin-top: 8px; }
+
+/* Diagrams built in steps */
+.art.stepped .svg-host { border-radius: 8px; border: 1px solid var(--rule); overflow: hidden; background: var(--paper-2); cursor: zoom-in; }
+.art.stepped .svg-host svg { display: block; width: 100%; height: auto; }
+.art.stepped .svg-host:empty { display: none; }
+.step-ctl { margin: 8px 0 2px; }
+.step-ctl[hidden], .step-cap[hidden], .step-btns [hidden] { display: none; }
+.step-of { margin: 0 0 4px; }
+.step-cap .block { margin: 0 0 4px; }
+.step-btns { display: flex; flex-wrap: wrap; gap: 0 4px; }
+.step-in { animation: step-in .45s ease-out; }
+@keyframes step-in { from { opacity: 0; } to { opacity: 1; } }
+@media (prefers-reduced-motion: reduce) { .step-in { animation: none; } }
+.art img[hidden] { display: none; }
