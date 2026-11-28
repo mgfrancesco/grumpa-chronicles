@@ -188,7 +188,7 @@
     {
       "id": "byzantium",
       "title": "Late Antiquity and Byzantium",
-      "dates": "284–1453",
+      "dates": "AD 284–1453",
       "blurb": "Rome continued, from Constantinople.",
       "palette": "byzantine",
       "campaigns": [
@@ -209,7 +209,7 @@
     {
       "id": "middle-ages",
       "title": "Middle Ages",
-      "dates": "c. 500–1450",
+      "dates": "c. AD 500–1450",
       "blurb": "The city of Rome without an empire.",
       "palette": "medieval",
       "campaigns": [
