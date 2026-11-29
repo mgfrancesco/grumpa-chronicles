@@ -376,3 +376,10 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 .positions { margin: 6px 0 0; padding-left: 1.1em; }
 .doc-offer { display: flex; flex-direction: column; align-items: flex-start; text-align: left; min-height: 64px; }
 .done .doc-offer { margin: 10px auto; }
+
+/* Drawings and maps inlined into the page (see inlineSvgs in js/app.js) */
+.svg-inline svg { display: block; width: 100%; height: auto; }
+.art .svg-inline, .map-wrap .svg-inline { border-radius: 8px; border: 1px solid var(--rule); background: var(--paper-2); overflow: hidden; cursor: zoom-in; }
+.map-wrap img[hidden], .viewer img[hidden] { display: none; }
+.viewer .svg-inline { max-width: 100%; }
+.viewer .svg-inline svg { width: auto; max-width: 100%; max-height: 82vh; margin: 0 auto; background: var(--paper); border-radius: 6px; }

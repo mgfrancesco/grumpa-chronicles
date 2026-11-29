@@ -264,6 +264,7 @@ function bindRecord() {
   }));
   app.querySelectorAll('.map-img').forEach((img) => img.addEventListener('click', () => openFigure(img)));
   bindEnlarge();
+  inlineSvgs();
 }
 
 // The "Tap to enlarge" line opens the picture just above it.
@@ -612,6 +613,44 @@ function renderFigure(f, sc, b) {
 
 const STEP_AT = {};   // block id -> current step, kept across re-renders of the scene
 const SVG_TEXT = {};  // src -> svg markup
+let SVG_SEQ = 0;
+
+// Drawings and maps are put into the page itself rather than shown as <img>: a browser paints an
+// SVG image once, and Safari often does so before the SVG's embedded font has loaded, leaving the
+// labels blank until the picture is enlarged. Inline text is repainted when the font arrives.
+// Each copy gets its own ids and its own font-family name, so two drawings on one page cannot
+// clash (each SVG embeds only the letters it uses).
+async function svgText(src) {
+  if (!SVG_TEXT[src]) {
+    const r = await fetch(src);
+    if (!r.ok) throw new Error(src);
+    SVG_TEXT[src] = await r.text();
+  }
+  return SVG_TEXT[src];
+}
+function scopeSvg(text) {
+  const n = ++SVG_SEQ;
+  return text
+    .replace(/\bid="([^"]+)"/g, `id="s${n}-$1"`)
+    .replace(/url\(#([^)]+)\)/g, `url(#s${n}-$1)`)
+    .replace(/href="#([^"]+)"/g, `href="#s${n}-$1"`)
+    .replace(/Chronicle Serif/g, `Chronicle Serif s${n}`);
+}
+async function inlineSvgs(root = app) {
+  const imgs = [...root.querySelectorAll('img[src$=".svg"]:not([data-inlined])')].filter((img) => !img.closest('figure.stepped'));
+  await Promise.all(imgs.map(async (img) => {
+    img.dataset.inlined = '1';
+    try {
+      const host = document.createElement('div');
+      host.className = `svg-inline ${img.classList.contains('map-img') ? 'map-svg' : ''}`;
+      host.innerHTML = scopeSvg(await svgText(img.getAttribute('src')));
+      host.querySelector('svg').setAttribute('aria-label', img.alt);
+      img.before(host);
+      img.hidden = true;
+      if (!img.closest('.viewer')) host.addEventListener('click', () => openFigure(img));
+    } catch { delete img.dataset.inlined; }
+  }));
+}
 
 async function bindStepped(fig) {
   const id = fig.dataset.stepped;
@@ -620,8 +659,7 @@ async function bindStepped(fig) {
   const host = fig.querySelector('.svg-host');
   try {
     const src = img.getAttribute('src');
-    SVG_TEXT[src] = SVG_TEXT[src] || await (await fetch(src)).text();
-    host.innerHTML = SVG_TEXT[src];
+    host.innerHTML = scopeSvg(await svgText(src));
   } catch { fig.querySelector('.step-ctl').hidden = true; return; }
   const svg = host.querySelector('svg');
   svg.removeAttribute('role');
@@ -659,6 +697,7 @@ function openFigure(img) {
     <button class="btn primary" data-close>Close</button>`;
   document.body.appendChild(wrap);
   wrap.addEventListener('click', () => wrap.remove());
+  inlineSvgs(wrap);
 }
 
 function renderQuote(q) {
@@ -712,6 +751,7 @@ function bindBlocks(sc) {
   app.querySelectorAll('.art img').forEach((img) => img.addEventListener('click', () => openFigure(img)));
   app.querySelectorAll('[data-stepped]').forEach((fig) => bindStepped(fig));
   bindEnlarge();
+  inlineSvgs();
 }
 
 // ---------- the "about this" sheet: sources and Grumpa's verdict ----------
