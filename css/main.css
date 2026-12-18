@@ -451,6 +451,15 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 .lg-what { font-weight: 600; margin: 0 0 2px !important; }
 .lg-pre { font-weight: 400; font-variant: small-caps; letter-spacing: .04em; color: var(--ink-soft); }
 .lg-why { margin: 0 !important; }
-.lg-now { background: var(--paper-2); border-radius: 8px; padding: 8px 12px; margin: 8px 0 4px; }
+.lg-now { background: var(--paper-2); border-radius: 8px; padding: 8px 12px; margin: 8px 0 18px; }
 .lg-after { border-top: 1px solid var(--rule); padding-top: 8px; margin: 8px 0 12px; }
 .ledger.end { margin-top: 8px; }
+/* The start panel is compact: one line per standing, the rest folded. */
+.ledger.start { padding-bottom: 8px; }
+.lg-row.compact { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
+.lg-row.compact .lg-words { margin: 0 !important; flex: 1; }
+.lg-scale.mini { flex: none; width: 96px; gap: 3px; }
+.lg-scale.mini .lg-cell { height: 16px; border-radius: 4px; border-width: 2px; }
+.lg-fold { margin: 8px 0 4px; background: var(--paper); }
+.lg-fold summary { min-height: 48px; }
+.lg-fold-body { padding: 0 14px 6px; }

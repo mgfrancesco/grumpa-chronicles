@@ -55,6 +55,7 @@ for w in idx['wings']:
             if not sids or len(set(sids)) != len(sids): problems.append(f"campaign {c['id']}: ledger needs standings with unique ids")
             for x in L.get('standings', []):
                 if not x.get('title') or len(x.get('words', [])) != 5: problems.append(f"ledger standing {x.get('id')}: needs a title and five words")
+                if 'inline' in x and not (isinstance(x['inline'], str) and x['inline'].strip()): problems.append(f"ledger standing {x.get('id')}: inline must be text")
                 if x.get('start') not in range(5): problems.append(f"ledger standing {x.get('id')}: start must be 0 to 4")
                 lcheck(x.get('why'), f"standing {x.get('id')}")
             dr = L.get('drift')

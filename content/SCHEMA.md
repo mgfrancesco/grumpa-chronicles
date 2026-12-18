@@ -122,7 +122,7 @@ Drawings and maps live in `art/` as SVG; keep labels at 19 px or more in a 760-w
 
 ### The ledger (standings carried across a campaign)
 
-A campaign can carry a few standings from scene to scene. Nothing new is saved: both tracks are worked out from `counsel` in the save, in campaign order (`js/ledger.js`). "Your war" follows Grumpa's counsel, with any decision he has not answered counting as what was done; "as it was fought" follows each decision's `history`. Scenes, reveals and the campaign record never change; only the standings and the blocks marked `when` do. No standing adds or removes options.
+A campaign can carry a few standings from scene to scene. Nothing new is saved: both tracks are worked out from `counsel` in the save, in campaign order (`js/ledger.js`). "Your war" follows Grumpa's counsel, with any decision he has not answered counting as what was done, and a pick that is one of the things done counting everything done (so following history lands where history went); "as it was fought" follows each decision's `history`. Scenes, reveals and the campaign record never change; only the standings and the blocks marked `when` do. No standing adds or removes options.
 
 On the campaign in `index.json`:
 
@@ -136,6 +136,8 @@ On the campaign in `index.json`:
   "drift": { "standing": "strength", "toward": 2, "why": <block> }
 }
 ```
+
+A standing may add `"inline": "strength in the field"`, the lower-case form used mid-sentence ("As it was fought, strength in the field moves…"); without it the title is used.
 
 `through` is the last scene the ledger covers. Each standing has five steps, 0 to 4, and a `why` block for its starting place (shown on the first scene). `drift`, if given, moves one standing one step toward `toward` at the start of every scene after the first, on both tracks. `sources` are merged into each ledger scene's sources sheet. Ledger block ids must not repeat any block id in the scenes.
 

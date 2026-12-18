@@ -327,16 +327,24 @@ async function ledgerFor(campaignId, sceneId = null) {
 const track = (lg, mode, stop) => runTrack(lg.c, lg.scenes, lg.counsel, mode, stop);
 const standing = (lg, id) => lg.c.ledger.standings.find((s) => s.id === id);
 
-function ledgerRows(lg, his, fought, withStart = false) {
+function ledgerRows(lg, his, fought, withStart = false, compact = false) {
   return lg.c.ledger.standings.map((s) => {
     const h = his.values[s.id];
     const f = fought.values[s.id];
     const cells = s.words.map((w, i) => `<span class="lg-cell ${i === h ? 'his' : ''} ${i === f ? 'fought' : ''}"></span>`).join('');
+    const dagger = withStart && s.why ? `&nbsp;${srcButton(s.why)}` : '';
+    if (compact) {
+      const words = h === f
+        ? `<strong>${esc(s.words[h])}</strong>`
+        : `in your war <strong>${esc(s.words[h])}</strong>; as it was fought, ${esc(s.words[f])}`;
+      return `<div class="lg-row compact"><div class="lg-scale mini" aria-hidden="true">${cells}</div>
+        <p class="lg-words"><span class="lg-name">${esc(s.title)}</span>: ${words}.${dagger}</p></div>`;
+    }
     const words = h === f
       ? `<strong>${esc(s.words[h])}</strong>, in your war and as it was fought.`
       : `Your war: <strong>${esc(s.words[h])}</strong>. As it was fought: ${esc(s.words[f])}.`;
     return `<div class="lg-row">
-      <p class="lg-name">${esc(s.title)}${withStart && s.why ? `&nbsp;${srcButton(s.why)}` : ''}</p>
+      <p class="lg-name">${esc(s.title)}${dagger}</p>
       <div class="lg-scale" aria-hidden="true">${cells}</div>
       <div class="lg-ends" aria-hidden="true"><span>${esc(s.words[0])}</span><span>${esc(s.words[s.words.length - 1])}</span></div>
       <p class="lg-words">${words}</p></div>`;
@@ -345,22 +353,23 @@ function ledgerRows(lg, his, fought, withStart = false) {
 
 const LG_KEY = `<p class="lg-key" aria-hidden="true"><span class="lg-cell his"></span> your war <span class="lg-cell fought"></span> as it was fought</p>`;
 
-// One standing that moved, with the passage that moves it.
+// One standing that moved, in one sentence, with the passage that moves it.
+// prefix is 'In your war' or 'As it was fought'; other is the same move on the other track, where its steps differ.
 function moveLine(lg, e, prefix = '', other = null) {
   const s = standing(lg, e.standing);
-  const step = (x) => (x.from === x.to ? `stays at ${s.words[x.to]}` : `${s.words[x.from]} → ${s.words[x.to]}`);
+  const name = s.inline || s.title;
+  const step = (x) => (x.from === x.to ? `stays at ${s.words[x.to]}` : `moves from ${s.words[x.from]} to ${s.words[x.to]}`);
   const what = other
-    ? `${s.title}: in your war ${step(e)}; as it was fought, ${step(other)}`
-    : e.from === e.to ? `${s.title} stays at ${s.words[e.to]}` : `${s.title}: ${s.words[e.from]} → ${s.words[e.to]}`;
+    ? `${s.title} ${step(e)} in your war, and ${step(other)} as it was fought`
+    : prefix ? `${prefix}, ${name} ${step(e)}` : `${s.title} ${step(e)}`;
   const why = e.why;
   const cf = why && why.confidence === 'counterfactual';
   return `<div class="lg-move ${cf ? 'counterfactual' : ''}">
     ${cf ? '<span class="cf-tag">Counterfactual</span>' : ''}
-    <p class="lg-what">${prefix ? `<span class="lg-pre">${esc(prefix)}</span> ` : ''}${e.label ? `${esc(e.label)}. ` : ''}${esc(what)}.</p>
+    <p class="lg-what">${e.label ? `${esc(e.label)}. ` : ''}${esc(what)}.</p>
     ${why ? `<p class="lg-why">${esc(why.text)}&nbsp;${srcButton(why)}</p>` : ''}</div>`;
 }
 
-// Entries in both tracks are shown once; the rest are marked with the track they belong to.
 // The same move in both tracks is one line, with both steps where they differ.
 function pairLines(lg, mine, theirs) {
   const key = (e) => [e.kind, e.event || e.option || '', e.standing].join('|');
@@ -369,28 +378,33 @@ function pairLines(lg, mine, theirs) {
   return [
     ...mine.map((e) => {
       const t = tk.get(key(e));
-      if (!t) return moveLine(lg, e, 'In your war:');
+      if (!t) return moveLine(lg, e, 'In your war');
       return t.from === e.from && t.to === e.to ? moveLine(lg, e) : moveLine(lg, e, '', t);
     }),
-    ...theirs.filter((e) => !mk.has(key(e))).map((e) => moveLine(lg, e, 'As it was fought:')),
+    ...theirs.filter((e) => !mk.has(key(e))).map((e) => moveLine(lg, e, 'As it was fought')),
   ].join('');
 }
 
+// A fold that stays open across redraws (the scene redraws after every tap).
+const lgFold = (key, title, body) => `<details class="card-fold lg-fold" data-card="${key}" ${OPEN_CARDS.has(key) ? 'open' : ''}>
+  <summary>${esc(title)}</summary><div class="lg-fold-body">${body}</div></details>`;
+
+// At the start of a scene: where both wars stand, kept short so the story starts on the first screen.
 function ledgerStartPanel(lg, sc) {
   const stop = { scene: sc.id, at: 'start' };
   const his = track(lg, 'his', stop);
   const fought = track(lg, 'fought', stop);
   const first = ledgerScenes(lg.c)[0] === sc.id;
+  const differ = differences(lg.c, his, fought).length > 0;
   const lines = pairLines(lg, his.log.filter((e) => e.scene === sc.id), fought.log.filter((e) => e.scene === sc.id));
   const notes = ((sc.ledger && sc.ledger.notes) || []).filter((n) => meets(n.when, his));
-  return `<section class="ledger" data-scene="${sc.id}" aria-label="Where the war stands">
+  return `<section class="ledger start" data-scene="${sc.id}" aria-label="Where the war stands">
     <h3 class="speaker">Where the war stands</h3>
-    <p class="lg-intro">${first
-      ? 'Three standings carry from scene to scene. In your war your counsel moves them; in the war as it was fought, what was done moves them. The scenes themselves are played as they were fought.'
-      : 'Your counsel moves the standings in your war. The scenes are played as they were fought.'}</p>
-    ${LG_KEY}${ledgerRows(lg, his, fought, first)}
-    ${lines ? `<div class="lg-lines"><p class="eyebrow">Since the last scene</p>${lines}</div>` : ''}
+    ${first ? '<p class="lg-intro">Three standings carry from scene to scene. Your counsel moves them in your war; what was done moves them in the war as it was fought.</p>' : ''}
+    ${differ ? LG_KEY : ''}${ledgerRows(lg, his, fought, first, true)}
     ${notes.map((b) => renderBlock(sc, b)).join('')}
+    ${lines ? lgFold(`lg-since-${sc.id}`, 'What moved since the last scene', lines) : ''}
+    ${first ? lgFold('lg-how', 'How the standings work', '<p>Each standing has five steps. Your counsel moves it in your war, and what was done moves it in the war as it was fought. The scenes themselves are always played as they were fought; only the standings follow your counsel. Every move has its passage behind the †; a move that follows counsel not taken is marked Counterfactual.</p>') : ''}
   </section>`;
 }
 
@@ -400,28 +414,33 @@ function ledgerNow(lg, sc, d) {
   return `<p class="lg-now"><span class="eyebrow">Where your war stands</span>${lg.c.ledger.standings.map((s) => `${esc(s.title)}: ${esc(s.words[his.values[s.id]])}`).join('. ')}.</p>`;
 }
 
-// After a choice: what his counsel moved, and what was done, where that differs.
+const movesOf = (t, sc, d) => t.log.filter((e) => e.scene === sc.id && (e.decision === d.id || e.after === d.id));
+
+// After a choice: only what his own counsel moved. What was done waits for the reveal.
 function ledgerAfter(lg, sc, d, optId) {
+  const mine = movesOf(track(lg, 'his', { scene: sc.id, at: 'end' }), sc, d).filter((e) => e.kind === 'move' && e.option === optId);
+  return `<div class="lg-after"><p class="eyebrow">The standings</p>${mine.length
+    ? mine.map((e) => moveLine(lg, e)).join('')
+    : '<p class="lg-what">Your counsel does not move the standings.</p>'}</div>`;
+}
+
+// After "What happened": what was done moves, and anything that followed it.
+function ledgerFought(lg, sc, d, optId) {
   const stop = { scene: sc.id, at: 'end' };
-  const of = (t) => t.log.filter((e) => e.scene === sc.id && (e.decision === d.id || e.after === d.id));
-  const mine = of(track(lg, 'his', stop));
-  const theirs = of(track(lg, 'fought', stop));
+  const mine = movesOf(track(lg, 'his', stop), sc, d);
+  const theirs = movesOf(track(lg, 'fought', stop), sc, d);
   const hist = historyOf(d);
-  const same = hist.length === 1 && hist[0] === optId;
-  const myMoves = mine.filter((e) => e.kind === 'move');
-  // A move his own pick shares with what was done is shown once, above.
-  const fMoves = theirs.filter((e) => e.kind === 'move' && e.option !== optId);
   const parts = [];
-  parts.push(myMoves.length ? myMoves.map((e) => moveLine(lg, e)).join('') : '<p class="lg-what">The standings do not move.</p>');
-  if (!same) {
-    const all = hist.length > 1 ? (hist.includes(optId) ? ` (the other ${hist.length - 1} were tried too)` : ` (all ${hist.length} were tried)`) : '';
-    parts.push(fMoves.length
-      ? fMoves.map((e) => moveLine(lg, e, `As it was fought${all}:`)).join('')
-      : `<p class="lg-what"><span class="lg-pre">As it was fought${all}:</span> the standings do not move.</p>`);
+  if (hist.includes(optId)) {
+    const others = mine.filter((e) => e.kind === 'move' && e.option !== optId);
+    if (others.length) parts.push(`<p>Your counsel was one of the things done, so all of them count in your war.</p>${others.map((e) => moveLine(lg, e)).join('')}`);
+  } else {
+    const f = theirs.filter((e) => e.kind === 'move');
+    parts.push(f.length ? f.map((e) => moveLine(lg, e, 'As it was fought')).join('') : '<p class="lg-what">As it was fought, the standings do not move.</p>');
   }
-  const lines = pairLines(lg, mine.filter((e) => e.kind === 'event'), theirs.filter((e) => e.kind === 'event'));
-  if (lines) parts.push(`<p class="eyebrow">Then</p>${lines}`);
-  return `<div class="lg-after"><p class="eyebrow">The standings</p>${parts.join('')}</div>`;
+  const ev = pairLines(lg, mine.filter((e) => e.kind === 'event'), theirs.filter((e) => e.kind === 'event'));
+  if (ev) parts.push(`<p class="eyebrow">Then</p>${ev}`);
+  return parts.length ? `<div class="lg-after"><p class="eyebrow">The standings, as it was fought</p>${parts.join('')}</div>` : '';
 }
 
 function ledgerEndPanel(lg, sc) {
@@ -746,8 +765,14 @@ function renderStep(sc, s, prog, lg = null) {
     return `<section class="step brief" id="step-${s.id}">
       <h3 class="speaker">${esc(s.speaker)}</h3>${s.blocks.map((b) => letters.has(b.id) ? `<div class="letter-sheet">${renderBlock(sc, b)}</div>` : renderBlock(sc, b)).join('')}</section>`;
   }
-  if (s.kind === 'reveal') return `<section class="step reveal" id="step-${s.id}">
-      <h3 class="speaker">${esc(s.title)}</h3>${s.blocks.map((b) => renderBlock(sc, b)).join('')}</section>`;
+  if (s.kind === 'reveal') {
+    // The standings as it was fought come after what happened, so they give nothing away early.
+    const i = sc.steps.indexOf(s);
+    const d = sc.steps.slice(0, i).reverse().find((x) => x.kind === 'decision');
+    const fought = lg && d && prog.choices[d.id] ? ledgerFought(lg, sc, d, prog.choices[d.id]) : '';
+    return `<section class="step reveal" id="step-${s.id}">
+      <h3 class="speaker">${esc(s.title)}</h3>${s.blocks.map((b) => renderBlock(sc, b)).join('')}${fought}</section>`;
+  }
   if (s.kind === 'cards') return `<section class="step cards" id="step-${s.id}">
       <h3 class="speaker">${esc(s.title)}</h3>
       <p class="quiet">${s.cards.length} cards, now in your Codex. Tap a title to read it here.</p>
