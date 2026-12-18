@@ -120,6 +120,41 @@ Drawings and maps live in `art/` as SVG; keep labels at 19 px or more in a 760-w
 }
 ```
 
+### The ledger (standings carried across a campaign)
+
+A campaign can carry a few standings from scene to scene. Nothing new is saved: both tracks are worked out from `counsel` in the save, in campaign order (`js/ledger.js`). "Your war" follows Grumpa's counsel, with any decision he has not answered counting as what was done; "as it was fought" follows each decision's `history`. Scenes, reveals and the campaign record never change; only the standings and the blocks marked `when` do. No standing adds or removes options.
+
+On the campaign in `index.json`:
+
+```json
+"ledger": {
+  "through": "samnites-04-peace",
+  "sources": { "Livy": { "label": "…", "url": "…" } },
+  "standings": [
+    { "id": "anger", "title": "Rome's anger", "words": ["content", "cool", "wary", "angry", "burning for revenge"], "start": 3, "why": <block> }
+  ],
+  "drift": { "standing": "strength", "toward": 2, "why": <block> }
+}
+```
+
+`through` is the last scene the ledger covers. Each standing has five steps, 0 to 4, and a `why` block for its starting place (shown on the first scene). `drift`, if given, moves one standing one step toward `toward` at the start of every scene after the first, on both tracks. `sources` are merged into each ledger scene's sources sheet. Ledger block ids must not repeat any block id in the scenes.
+
+On each decision in a ledger scene, `"history": ["yoke"]` lists the option ids that count as what was done (several, if several were done). Each must be a `historical` option. Where sources differ, it follows the version the campaign follows (Livy for the Samnite wars, by Matthew's choice of 18 Dec 2026).
+
+On an option, `"moves": [{ "standing": "anger", "by": 1, "why": <block> }]`. `by` is a whole number, −4 to 4; standings stop at 0 and 4. A move on an option in `history` moves both tracks and cannot be counterfactual. A move on an option outside `history` moves only his war and must be `counterfactual`, unless the option is itself `historical` (another source's version), when it may be `inferred`.
+
+On a scene, `"ledger": { "events": […], "notes": […] }`:
+
+```json
+{ "id": "ev-luceria", "label": "Luceria, 320 BC", "after": "d1",
+  "when": { "chose": { "scene": "samnites-01-caudine-forks", "decision": "d1", "options": ["yoke"] } },
+  "moves": [{ "standing": "anger", "by": -1 }], "why": <block> }
+```
+
+An event happens at the start of the scene, or after the decision named in `after`, on each track where its `when` holds (always, if there is none). Notes are blocks shown in the start panel where their `when` holds on his track; they describe his war, so they are `counterfactual`.
+
+`when` is `{ "chose": {"scene", "decision", "options"} }` (that decision went one of these ways on the track, in this or an earlier scene) or `{ "standing": "strength", "min": 3, "max": 4 }` (within that range), or both. A consequence block may carry `when` too: it is shown only where his war meets it, as it stood just before that decision, and must be `counterfactual`.
+
 ### Transition
 
 Optional, on any scene but the last playable one in a campaign that has a `map`. When the scene is finished, "On to [next scene]" plays the campaign map: a marker moves from this scene's `site` to the next scene's, the date changes from one scene's `date` to the next's, and the caption appears with its own †. Skip is always shown; under reduced motion only the end state is shown.

@@ -14,8 +14,8 @@
   "status": "checked",
   "verified": {
     "by": "checker agent, two passes",
-    "date": "2026-11-28",
-    "notes": "Stepped trap (28 Nov 2026): the diagram is built in five steps (figure.steps) in Livy's order, 9.2.8–13. Captions drafted by the researcher agent and verified by the checker agent element by element against Livy 9.2 in Perseus lat2 (Weissenborn–Müller) and lat3 (Conway–Walters with apparatus). The checker split the camp (9.2.12–13) from the way back (9.2.10) as separate events; 'a guard' replaced by 'a guarding force' for praesidium; the label 'a guard on the height' changed to 'a guard atop the pass' (in summo saltu; 'on the heights' is Roberts' wording). It also corrected b1-4 ('your men on the heights' is not in the Latin: one praesidium in summo saltu at 9.2.9, only sua obice armisque at 9.2.10; 'dug a camp … and wait' was looser than vallo circumdant, and the waiting is not in 9.2.7–13) and b1-trap (the stream is ours, aquosus says only well watered; posts, barriers' form, which end is which and the camp's place now marked ours). Reviewed and left as drawn: the track strip in the second defile (a way out through it, 9.2.8) and the width of the first defile. Unresolved: 'via alia per cavam rupem' (9.2.9); Oakley not opened. Transition caption (28 Nov 2026): drafted by the researcher agent and verified by the checker agent in two passes against Livy (Perseus lat3 Conway–Walters, lat2 Weissenborn–Müller, eng3 Roberts) and Diodorus books 18–20 (Perseus grc6). No route: no source opened gives the way taken between this scene's site and the next, so the map draws a straight line labelled as ours. First pass: the double treachery betrayed the garrison and the town, not the garrison twice; the garrison was caught leaving on the road; locator corrected to 9.12.4 (the defection) and 9.16.2–9. Final review (17 Nov 2026, checker agent on Fable, 62 blocks, 3 drawings and 9 quotations, sources reopened): no errors; eight small fixes (d1-outcome's cite, 'by now' for iam at 9.3.5, the 600 equites marked as Livy's figure, Cicero's 'people and Senate', the envoys tag narrowed to Livy and Appian, b1-1 reworded, drawing footers to 19 px). Perseus lat3 numbers 9.3.4–13 one low; the scene follows Weissenborn–Müller. Not reopened: Salmon 1929, Horsfall 1982, Carroll 2025, museum records and photo licences. Voice pass (15 Nov 2026, checker agent, three passes): briefs, consequences and kind_notes rewritten in the scene's voice per CLAUDE.md; ids and confidence unchanged; cites unchanged except Livy 9.9.14 added to d1-envoys-1. Checker compared old and new wording for claims made stronger than the source, and checked Appian, Samn. 4 (Perseus grc2, Mendelssohn) as the other full narrative; Dio and Zonaras could not be opened. Hedges kept in the scene's voice: Herennius' reasons and the council's rejection of the middle course 'it is said', after Livy 9.3.9 dicitur advectus… ita ferme locutus, and placed later, at the camp, not at the letter (d1-yoke-1 was wrong on this in the first draft); r1-1 'it is said' restored for the wagon; b3-4 'the account says nothing of you at this tribunal'. d1-envoys-1 now gives Postumius' next sentence (9.9.14 neque vos tulissetis nec nos spopondissemus: the Senate would not have let it pass, nor would he and the other sponsors have pledged it), so d1-envoys-2 no longer says no source answers. New card card-appian-herennius gives Appian's version as a named position: no letters, the consuls already surrendered (4.2), both counsels given at once with release preferred (4.3), the middle course the son's own with equites held as hostages until the people ratifies (4.4), the old man weeping and driving home (4.5); Appian does not name him. Greek quotation from Mendelssohn, English and Italian ours. Final pass confirmed all. Restructure pass (15 Nov 2026, checker agent, three passes): trimmed for play; moved verbatim into new cards card-nola-tomb, card-roman-camp, card-pontius-precedents (b1-nola, r1-3, r1-6, r2-2), b1-map into card-where; reworded b1-2, r1-3 ('Pontius's terms'), r2-1 (release, Livy 9.11.13), r2-2 ('Pontius listed'); new decision outcomes d1-outcome, d2-outcome. Checker found the trim had removed the sponsio (r1-4, restored to r1) and the release of the sponsors (restored in r2-1); all fixes confirmed against Livy lat3. First pass found 12 errors and 2 incomplete blocks; second pass confirmed the fixes and corrected the 9.6.6 textual note. Latin checked against Perseus lat2 (Weissenborn–Müller), lat3 (Conway–Walters) and lat4; OCR typos ignored. Livy 9.6.6: manuscripts 'fasces lictores' (Roberts), Weissenborn–Müller 'fasces lictoribus', Conway–Walters after Hertz delete; the scene avoids the disputed words. Cicero Off. 3.109: Perseus prints 'Nurnicius', an OCR error; Miller's Loeb reads Numicius. Roberts 1912 prints 'Claudium' for Caudium at 9.5.2; corrected in our English, and his sentence is truncated after 'sponsio'. Salmon 1929 and Horsfall 1982 read through their visible abstracts and footnotes only. Figures (roads map, trap diagram, yoke, Cicero photo) checked in two further passes: Beneventum relabelled Maleventum (Livy 9.27.14); no road drawn beyond the Forks; rear barrier drawn generically per 9.2.10; Cicero date follows the museum (mid-1st c. BC), CC0 photo licence confirmed via a Commons mirror. Photo pass (13 Nov 2026, two checker passes): Nola-Cimitile painting, Getty cuirass 96.AC.232.b, Daniele 1778 plan and Tav. II, Arpaia photo, and Cicero now served from art/photos/. Checked against Carroll 2025 (pp. 136, 140–147), the Getty linked-data record, Livy 8.22.8, 8.23.1, 9.2.2–8, 9.4.3, 9.5.12–13, 9.42.6–7, the plate legends and the Commons licence pages. Fixed: Palaepolis garrison 327 not 326; Carroll's p. 147 reading of 'singulis vestimentis' replaces a comparison wrongly called ours; Symes not called a dealer; Pietrabbondante 'some of the pieces'; de Laurentiis credited as a Commons attribution (plate unsigned). Nola inventory given as 9363 on Matthew's decision (Wikidata and Commons categories 9363, one Commons filename 9364; MANN catalogue not reachable). Daniele's title and date rest on Commons metadata; the Heidelberg copy was not reachable. Cicero licence now confirmed on Commons directly."
+    "date": "2026-12-18",
+    "notes": "Stepped trap (28 Nov 2026): the diagram is built in five steps (figure.steps) in Livy's order, 9.2.8–13. Captions drafted by the researcher agent and verified by the checker agent element by element against Livy 9.2 in Perseus lat2 (Weissenborn–Müller) and lat3 (Conway–Walters with apparatus). The checker split the camp (9.2.12–13) from the way back (9.2.10) as separate events; 'a guard' replaced by 'a guarding force' for praesidium; the label 'a guard on the height' changed to 'a guard atop the pass' (in summo saltu; 'on the heights' is Roberts' wording). It also corrected b1-4 ('your men on the heights' is not in the Latin: one praesidium in summo saltu at 9.2.9, only sua obice armisque at 9.2.10; 'dug a camp … and wait' was looser than vallo circumdant, and the waiting is not in 9.2.7–13) and b1-trap (the stream is ours, aquosus says only well watered; posts, barriers' form, which end is which and the camp's place now marked ours). Reviewed and left as drawn: the track strip in the second defile (a way out through it, 9.2.8) and the width of the first defile. Unresolved: 'via alia per cavam rupem' (9.2.9); Oakley not opened. Transition caption (28 Nov 2026): drafted by the researcher agent and verified by the checker agent in two passes against Livy (Perseus lat3 Conway–Walters, lat2 Weissenborn–Müller, eng3 Roberts) and Diodorus books 18–20 (Perseus grc6). No route: no source opened gives the way taken between this scene's site and the next, so the map draws a straight line labelled as ours. First pass: the double treachery betrayed the garrison and the town, not the garrison twice; the garrison was caught leaving on the road; locator corrected to 9.12.4 (the defection) and 9.16.2–9. Final review (17 Nov 2026, checker agent on Fable, 62 blocks, 3 drawings and 9 quotations, sources reopened): no errors; eight small fixes (d1-outcome's cite, 'by now' for iam at 9.3.5, the 600 equites marked as Livy's figure, Cicero's 'people and Senate', the envoys tag narrowed to Livy and Appian, b1-1 reworded, drawing footers to 19 px). Perseus lat3 numbers 9.3.4–13 one low; the scene follows Weissenborn–Müller. Not reopened: Salmon 1929, Horsfall 1982, Carroll 2025, museum records and photo licences. Voice pass (15 Nov 2026, checker agent, three passes): briefs, consequences and kind_notes rewritten in the scene's voice per CLAUDE.md; ids and confidence unchanged; cites unchanged except Livy 9.9.14 added to d1-envoys-1. Checker compared old and new wording for claims made stronger than the source, and checked Appian, Samn. 4 (Perseus grc2, Mendelssohn) as the other full narrative; Dio and Zonaras could not be opened. Hedges kept in the scene's voice: Herennius' reasons and the council's rejection of the middle course 'it is said', after Livy 9.3.9 dicitur advectus… ita ferme locutus, and placed later, at the camp, not at the letter (d1-yoke-1 was wrong on this in the first draft); r1-1 'it is said' restored for the wagon; b3-4 'the account says nothing of you at this tribunal'. d1-envoys-1 now gives Postumius' next sentence (9.9.14 neque vos tulissetis nec nos spopondissemus: the Senate would not have let it pass, nor would he and the other sponsors have pledged it), so d1-envoys-2 no longer says no source answers. New card card-appian-herennius gives Appian's version as a named position: no letters, the consuls already surrendered (4.2), both counsels given at once with release preferred (4.3), the middle course the son's own with equites held as hostages until the people ratifies (4.4), the old man weeping and driving home (4.5); Appian does not name him. Greek quotation from Mendelssohn, English and Italian ours. Final pass confirmed all. Restructure pass (15 Nov 2026, checker agent, three passes): trimmed for play; moved verbatim into new cards card-nola-tomb, card-roman-camp, card-pontius-precedents (b1-nola, r1-3, r1-6, r2-2), b1-map into card-where; reworded b1-2, r1-3 ('Pontius's terms'), r2-1 (release, Livy 9.11.13), r2-2 ('Pontius listed'); new decision outcomes d1-outcome, d2-outcome. Checker found the trim had removed the sponsio (r1-4, restored to r1) and the release of the sponsors (restored in r2-1); all fixes confirmed against Livy lat3. First pass found 12 errors and 2 incomplete blocks; second pass confirmed the fixes and corrected the 9.6.6 textual note. Latin checked against Perseus lat2 (Weissenborn–Müller), lat3 (Conway–Walters) and lat4; OCR typos ignored. Livy 9.6.6: manuscripts 'fasces lictores' (Roberts), Weissenborn–Müller 'fasces lictoribus', Conway–Walters after Hertz delete; the scene avoids the disputed words. Cicero Off. 3.109: Perseus prints 'Nurnicius', an OCR error; Miller's Loeb reads Numicius. Roberts 1912 prints 'Claudium' for Caudium at 9.5.2; corrected in our English, and his sentence is truncated after 'sponsio'. Salmon 1929 and Horsfall 1982 read through their visible abstracts and footnotes only. Figures (roads map, trap diagram, yoke, Cicero photo) checked in two further passes: Beneventum relabelled Maleventum (Livy 9.27.14); no road drawn beyond the Forks; rear barrier drawn generically per 9.2.10; Cicero date follows the museum (mid-1st c. BC), CC0 photo licence confirmed via a Commons mirror. Photo pass (13 Nov 2026, two checker passes): Nola-Cimitile painting, Getty cuirass 96.AC.232.b, Daniele 1778 plan and Tav. II, Arpaia photo, and Cicero now served from art/photos/. Checked against Carroll 2025 (pp. 136, 140–147), the Getty linked-data record, Livy 8.22.8, 8.23.1, 9.2.2–8, 9.4.3, 9.5.12–13, 9.42.6–7, the plate legends and the Commons licence pages. Fixed: Palaepolis garrison 327 not 326; Carroll's p. 147 reading of 'singulis vestimentis' replaces a comparison wrongly called ours; Symes not called a dealer; Pietrabbondante 'some of the pieces'; de Laurentiis credited as a Commons attribution (plate unsigned). Nola inventory given as 9363 on Matthew's decision (Wikidata and Commons categories 9363, one Commons filename 9364; MANN catalogue not reachable). Daniele's title and date rest on Commons metadata; the Heidelberg copy was not reachable. Cicero licence now confirmed on Commons directly. Ledger (18 Dec 2026): standings carried across scenes 1 to 4 (option moves, decision history lists, scene ledger events and notes, conditional consequence blocks, and the campaign ledger in index.json) drafted in this thread and verified by the checker agent in two passes against Livy (Perseus lat3 Conway–Walters, lat2 Weissenborn–Müller for 9.3, eng3 Roberts), Appian Samn. (grc2, eng2) and Diodorus (grc6). First pass: all 32 cites held at their locators; it dropped the anger move on executing the sponsors (Livy 9.8.6–7 argues the surrender frees Rome for a just war, not that it cools Rome), cut Diodorus from the Saticula rout, made Diodorus' Campanian revolt one account, added Livy's dicitur for Calavius, took Papirius out of Luceria (credit disputed, 9.15.9–10), moved the shields refusal-of-battle move to Decius at 10.16.2, and moved the four treaties of 9.45.18 to an event after the peace on both tracks. Second pass: six small fixes applied in its own wording (Appian 4.2 has the Romans vote, not the Senate; gold and silver, not gilded; 9.7.1–3; 9.45.5–17; the garrison under the yoke; no Samnite leaders named in Etruria at 10.16.3). Start placings and the drift rule are ours and say so."
   },
   "sources": {
     "Livy": {
@@ -203,7 +203,12 @@
       "id": "d1",
       "prompt": "What do you write back to your son?",
       "stage": "letter",
-      "letter": {"blocks": ["b2-1"], "to": "your son"},
+      "letter": {
+        "blocks": [
+          "b2-1"
+        ],
+        "to": "your son"
+      },
       "options": [
         {
           "id": "release",
@@ -232,6 +237,21 @@
               "text": "Whether Rome would have repaid that kindness, no source can tell us.",
               "cites": [],
               "confidence": "counterfactual"
+            }
+          ],
+          "moves": [
+            {
+              "standing": "anger",
+              "by": -2,
+              "why": {
+                "id": "d1-release-mv-anger",
+                "text": "By your reasoning, an extraordinary kindness to a most powerful people would fix a lasting peace and friendship. In another telling you add that a people beaten only by kindness will strive to outdo it. Rome's anger falls two steps in your war. No source tests it.",
+                "cites": [
+                  "Livy 9.3.10",
+                  "Appian, Samn. 4.3"
+                ],
+                "confidence": "counterfactual"
+              }
             }
           ]
         },
@@ -263,6 +283,32 @@
               "cites": [],
               "confidence": "counterfactual"
             }
+          ],
+          "moves": [
+            {
+              "standing": "strength",
+              "by": 2,
+              "why": {
+                "id": "d1-kill-mv-strength",
+                "text": "By your reasoning, with two armies lost Rome would need many generations to recover its strength. In your war the field tips two steps to Samnium. No source tests it.",
+                "cites": [
+                  "Livy 9.3.10"
+                ],
+                "confidence": "counterfactual"
+              }
+            },
+            {
+              "standing": "anger",
+              "by": 1,
+              "why": {
+                "id": "d1-kill-mv-anger",
+                "text": "In another telling your son refuses this course: it would be an irreparable wrong and take from both peoples all hope of coming to terms. In your war Rome's anger rises to burning. No source tests it.",
+                "cites": [
+                  "Appian, Samn. 4.4"
+                ],
+                "confidence": "counterfactual"
+              }
+            }
           ]
         },
         {
@@ -292,6 +338,35 @@
                 "Livy 9.4.1–5"
               ],
               "confidence": "attested"
+            }
+          ],
+          "moves": [
+            {
+              "standing": "anger",
+              "by": 1,
+              "why": {
+                "id": "d1-yoke-mv-anger",
+                "text": "The middle course neither makes friends nor removes enemies, and the Romans do not know how to rest beaten. At Capua an old and respected Campanian is said to have read the silence of the returning army as a great mass of anger.",
+                "cites": [
+                  "Livy 9.3.12–13",
+                  "Livy 9.7.1–3",
+                  "Appian, Samn. 4.3"
+                ],
+                "confidence": "inferred"
+              }
+            },
+            {
+              "standing": "italy",
+              "by": 1,
+              "why": {
+                "id": "d1-yoke-mv-italy",
+                "text": "After the Caudine disaster Satricum, whose people are Roman citizens, goes over to Samnium and takes in a Samnite garrison.",
+                "cites": [
+                  "Livy 9.12.4",
+                  "Livy 9.16.2"
+                ],
+                "confidence": "inferred"
+              }
             }
           ]
         },
@@ -327,7 +402,10 @@
           "Livy 9.6.1–2"
         ],
         "confidence": "attested"
-      }
+      },
+      "history": [
+        "yoke"
+      ]
     },
     {
       "kind": "reveal",
@@ -489,7 +567,10 @@
           "Livy 9.11.1–13"
         ],
         "confidence": "attested"
-      }
+      },
+      "history": [
+        "refuse"
+      ]
     },
     {
       "kind": "reveal",

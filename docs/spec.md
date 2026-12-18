@@ -56,6 +56,10 @@ A dated situation is briefed in the voices of the participants: forces, supply, 
 
 Example: the Caudine Forks, 321 BC. Grumpa plays Herennius Pontius, summoned by his son Gavius after the Roman army is trapped. Livy (9.3) has him advise either releasing the Romans unharmed or killing them all, and warn that any middle course is the worst. The Samnites chose the middle course, the yoke, and Rome repudiated the sponsio (Livy 9.8–11).
 
+#### Consequences carried forward (the ledger)
+
+From the Caudine Forks to Bovianum, three standings carry from scene to scene: Rome's anger, strength in the field, and Italy. Each has five steps. Grumpa's counsel moves them in his war; what was done moves them in the war as it was fought. Both are shown before each scene and in a line before each decision, without saying what each counsel would move. Every move cites the passage it rests on; moves from counsel not taken are counterfactual. The scenes themselves are always played as they were fought, and no standing adds or removes an option yet. Where Livy and Diodorus differ, the war as fought follows Livy, with Diodorus as a named position. Design: the Claude Doc "Consequences that carry forward" (18 Dec 2026). Format: `content/SCHEMA.md`, The ledger.
+
 ### Field Command (battles)
 
 Turn-based, one screen, 8 to 20 units on a grid, no micromanagement. Units carry historically grounded traits: a single pilum volley before contact, triarii held as a last reserve, a phalanx strong frontally and brittle on its flanks (Polybius 18.28–32), Numidian horse that skirmishes and refuses shock. Afterwards a toggle overlays the historical deployment and a panel sets out where the sources disagree. Candidates: Kadesh, Gaugamela, Sentinum, Cannae, Cynoscephalae, Pydna, Alesia (siege variant), Adrianople, Hastings, Courtrai.

@@ -2,6 +2,7 @@ import { grumpa, laurel } from './art.js';
 import { load, getState, update, pull, setRemoteListener, syncEnabled, syncKey, resetProgress } from './store.js';
 import { addDispute, retryUnsent, sendMark } from './feedback.js';
 import { CONFIG } from './config.js';
+import { ledgerScenes, inLedger, runTrack, meets, historyOf, differences } from './ledger.js';
 
 const app = document.getElementById('app');
 let INDEX = null;
@@ -269,6 +270,7 @@ async function renderCampaign(id) {
     return `<a class="btn primary begin" href="#/scene/${nextUp.id}">${started ? 'Resume' : 'Begin'} ${c.scenes.indexOf(nextUp) + 1}. ${esc(nextUp.title)}</a>`;
   })();
   const allDone = playable.length && !nextUp;
+  const lg = await ledgerFor(c.id);
   app.innerHTML = `
   <main class="page campaign-page">
     ${volumeHref(w) === `#/campaign/${c.id}` ? backLink() : backLink(`#/wing/${w.id}`, w.title)}
@@ -282,6 +284,7 @@ async function renderCampaign(id) {
         ? `<li><a class="scene-link" href="#/scene/${s.id}"><span><strong>${i + 1}. ${esc(s.title)}</strong><span class="dates">${esc(s.date || '')}</span></span>${st.laurels.includes(s.id) ? laurel(30) : '<span class="go">Begin ›</span>'}</a></li>`
         : `<li class="planned">More scenes in preparation</li>`).join('')}
     </ol>
+    ${lg ? ledgerCampaignPanel(lg, st) : ''}
     <h2>Your counsel and what happened</h2>
     ${record.length ? record.join('') : '<p class="quiet">Your answers will be kept here, scene by scene, beside what the sources say was done.</p>'}
   </main>`;
@@ -311,6 +314,145 @@ function reasonFor(st, sceneId, decId, optId) {
   return r && r.opt === optId ? r.text : '';
 }
 
+// ---------- the ledger: standings carried across a campaign ----------
+// Worked out from the counsel already saved (js/ledger.js); nothing here is stored.
+
+async function ledgerFor(campaignId, sceneId = null) {
+  const { c } = findCampaign(campaignId);
+  if (!c || !c.ledger || (sceneId && !inLedger(c, sceneId))) return null;
+  const scenes = {};
+  for (const id of ledgerScenes(c)) scenes[id] = await scene(id);
+  return { c, scenes, counsel: getState().counsel || {} };
+}
+const track = (lg, mode, stop) => runTrack(lg.c, lg.scenes, lg.counsel, mode, stop);
+const standing = (lg, id) => lg.c.ledger.standings.find((s) => s.id === id);
+
+function ledgerRows(lg, his, fought, withStart = false) {
+  return lg.c.ledger.standings.map((s) => {
+    const h = his.values[s.id];
+    const f = fought.values[s.id];
+    const cells = s.words.map((w, i) => `<span class="lg-cell ${i === h ? 'his' : ''} ${i === f ? 'fought' : ''}"></span>`).join('');
+    const words = h === f
+      ? `<strong>${esc(s.words[h])}</strong>, in your war and as it was fought.`
+      : `Your war: <strong>${esc(s.words[h])}</strong>. As it was fought: ${esc(s.words[f])}.`;
+    return `<div class="lg-row">
+      <p class="lg-name">${esc(s.title)}${withStart && s.why ? `&nbsp;${srcButton(s.why)}` : ''}</p>
+      <div class="lg-scale" aria-hidden="true">${cells}</div>
+      <div class="lg-ends" aria-hidden="true"><span>${esc(s.words[0])}</span><span>${esc(s.words[s.words.length - 1])}</span></div>
+      <p class="lg-words">${words}</p></div>`;
+  }).join('');
+}
+
+const LG_KEY = `<p class="lg-key" aria-hidden="true"><span class="lg-cell his"></span> your war <span class="lg-cell fought"></span> as it was fought</p>`;
+
+// One standing that moved, with the passage that moves it.
+function moveLine(lg, e, prefix = '', other = null) {
+  const s = standing(lg, e.standing);
+  const step = (x) => (x.from === x.to ? `stays at ${s.words[x.to]}` : `${s.words[x.from]} → ${s.words[x.to]}`);
+  const what = other
+    ? `${s.title}: in your war ${step(e)}; as it was fought, ${step(other)}`
+    : e.from === e.to ? `${s.title} stays at ${s.words[e.to]}` : `${s.title}: ${s.words[e.from]} → ${s.words[e.to]}`;
+  const why = e.why;
+  const cf = why && why.confidence === 'counterfactual';
+  return `<div class="lg-move ${cf ? 'counterfactual' : ''}">
+    ${cf ? '<span class="cf-tag">Counterfactual</span>' : ''}
+    <p class="lg-what">${prefix ? `<span class="lg-pre">${esc(prefix)}</span> ` : ''}${e.label ? `${esc(e.label)}. ` : ''}${esc(what)}.</p>
+    ${why ? `<p class="lg-why">${esc(why.text)}&nbsp;${srcButton(why)}</p>` : ''}</div>`;
+}
+
+// Entries in both tracks are shown once; the rest are marked with the track they belong to.
+// The same move in both tracks is one line, with both steps where they differ.
+function pairLines(lg, mine, theirs) {
+  const key = (e) => [e.kind, e.event || e.option || '', e.standing].join('|');
+  const tk = new Map(theirs.map((e) => [key(e), e]));
+  const mk = new Set(mine.map(key));
+  return [
+    ...mine.map((e) => {
+      const t = tk.get(key(e));
+      if (!t) return moveLine(lg, e, 'In your war:');
+      return t.from === e.from && t.to === e.to ? moveLine(lg, e) : moveLine(lg, e, '', t);
+    }),
+    ...theirs.filter((e) => !mk.has(key(e))).map((e) => moveLine(lg, e, 'As it was fought:')),
+  ].join('');
+}
+
+function ledgerStartPanel(lg, sc) {
+  const stop = { scene: sc.id, at: 'start' };
+  const his = track(lg, 'his', stop);
+  const fought = track(lg, 'fought', stop);
+  const first = ledgerScenes(lg.c)[0] === sc.id;
+  const lines = pairLines(lg, his.log.filter((e) => e.scene === sc.id), fought.log.filter((e) => e.scene === sc.id));
+  const notes = ((sc.ledger && sc.ledger.notes) || []).filter((n) => meets(n.when, his));
+  return `<section class="ledger" data-scene="${sc.id}" aria-label="Where the war stands">
+    <h3 class="speaker">Where the war stands</h3>
+    <p class="lg-intro">${first
+      ? 'Three standings carry from scene to scene. In your war your counsel moves them; in the war as it was fought, what was done moves them. The scenes themselves are played as they were fought.'
+      : 'Your counsel moves the standings in your war. The scenes are played as they were fought.'}</p>
+    ${LG_KEY}${ledgerRows(lg, his, fought, first)}
+    ${lines ? `<div class="lg-lines"><p class="eyebrow">Since the last scene</p>${lines}</div>` : ''}
+    ${notes.map((b) => renderBlock(sc, b)).join('')}
+  </section>`;
+}
+
+// Before a decision: the standings in his war, in words.
+function ledgerNow(lg, sc, d) {
+  const his = track(lg, 'his', { scene: sc.id, before: d.id });
+  return `<p class="lg-now"><span class="eyebrow">Where your war stands</span>${lg.c.ledger.standings.map((s) => `${esc(s.title)}: ${esc(s.words[his.values[s.id]])}`).join('. ')}.</p>`;
+}
+
+// After a choice: what his counsel moved, and what was done, where that differs.
+function ledgerAfter(lg, sc, d, optId) {
+  const stop = { scene: sc.id, at: 'end' };
+  const of = (t) => t.log.filter((e) => e.scene === sc.id && (e.decision === d.id || e.after === d.id));
+  const mine = of(track(lg, 'his', stop));
+  const theirs = of(track(lg, 'fought', stop));
+  const hist = historyOf(d);
+  const same = hist.length === 1 && hist[0] === optId;
+  const myMoves = mine.filter((e) => e.kind === 'move');
+  // A move his own pick shares with what was done is shown once, above.
+  const fMoves = theirs.filter((e) => e.kind === 'move' && e.option !== optId);
+  const parts = [];
+  parts.push(myMoves.length ? myMoves.map((e) => moveLine(lg, e)).join('') : '<p class="lg-what">The standings do not move.</p>');
+  if (!same) {
+    const all = hist.length > 1 ? (hist.includes(optId) ? ` (the other ${hist.length - 1} were tried too)` : ` (all ${hist.length} were tried)`) : '';
+    parts.push(fMoves.length
+      ? fMoves.map((e) => moveLine(lg, e, `As it was fought${all}:`)).join('')
+      : `<p class="lg-what"><span class="lg-pre">As it was fought${all}:</span> the standings do not move.</p>`);
+  }
+  const lines = pairLines(lg, mine.filter((e) => e.kind === 'event'), theirs.filter((e) => e.kind === 'event'));
+  if (lines) parts.push(`<p class="eyebrow">Then</p>${lines}`);
+  return `<div class="lg-after"><p class="eyebrow">The standings</p>${parts.join('')}</div>`;
+}
+
+function ledgerEndPanel(lg, sc) {
+  const stop = { scene: sc.id, at: 'end' };
+  const his = track(lg, 'his', stop);
+  const fought = track(lg, 'fought', stop);
+  const last = ledgerScenes(lg.c).slice(-1)[0] === sc.id;
+  let reckoning = '';
+  if (last) {
+    const diffs = differences(lg.c, his, fought);
+    reckoning = (diffs.length
+      ? `<p>Where your war and the war as it was fought part:</p>${diffs.map((s) => `<p class="lg-what">${esc(s.title)}: in your war ${esc(s.words[his.values[s.id]])}; as it was fought, ${esc(s.words[fought.values[s.id]])}.</p>`).join('')}`
+      : '<p>Your war ends where the war as it was fought ends.</p>')
+      + '<p class="quiet">The standings stop here for now. The later scenes do not carry them yet.</p>';
+  }
+  return `<section class="ledger end" data-scene="${sc.id}" aria-label="Where the war stands now">
+    <h3 class="speaker">${last ? 'Your war and the war as it was fought' : 'Where the war stands now'}</h3>
+    ${LG_KEY}${ledgerRows(lg, his, fought)}${reckoning}</section>`;
+}
+
+function ledgerCampaignPanel(lg, st) {
+  const ids = ledgerScenes(lg.c);
+  const done = ids.filter((id) => st.laurels.includes(id));
+  const at = done.length ? { scene: done[done.length - 1], at: 'end' } : { scene: ids[0], at: 'start' };
+  const title = done.length ? `after ${lg.scenes[at.scene].title}` : 'at the start';
+  return `<section class="ledger" data-scene="${ids[0]}" aria-label="Where the war stands">
+    <h2>Where the war stands ${esc(title)}</h2>
+    ${LG_KEY}${ledgerRows(lg, track(lg, 'his', at), track(lg, 'fought', at), !done.length)}
+    <p class="quiet">Worked out from your counsel below. A decision you have not answered counts as what was done.</p></section>`;
+}
+
 // ---------- scene player ----------
 
 async function renderScene(id) {
@@ -320,6 +462,7 @@ async function renderScene(id) {
   const st = getState();
   const prog = st.progress[id] || (st.progress[id] = { step: 0, choices: {}, done: false });
   const shown = sc.steps.slice(0, prog.step + 1);
+  const lg = await ledgerFor(sc.campaign, id);
 
   app.innerHTML = `
   <main class="page scene">
@@ -332,8 +475,9 @@ async function renderScene(id) {
       </div>
     </header>
     ${sc.status !== 'checked' ? '<p class="draft-banner">Draft: not yet through the fact-check.</p>' : ''}
-    <div class="steps">${shown.map((s) => renderStep(sc, s, prog)).join('')}</div>
-    <div class="scene-foot">${sceneFooter(sc, prog)}</div>
+    ${lg ? ledgerStartPanel(lg, sc) : ''}
+    <div class="steps">${shown.map((s) => renderStep(sc, s, prog, lg)).join('')}</div>
+    <div class="scene-foot">${sceneFooter(sc, prog, lg && prog.done ? ledgerEndPanel(lg, sc) : '')}</div>
   </main>`;
 
   bindBlocks(sc);
@@ -440,7 +584,7 @@ function campaignBack(sc, w) {
   return c && c.map ? backLink(`#/campaign/${c.id}`, 'The campaign map') : backLink(`#/wing/${sc.wing}`, w ? w.title : 'Back');
 }
 
-function sceneFooter(sc, prog) {
+function sceneFooter(sc, prog, ledgerEnd = '') {
   const step = sc.steps[prog.step];
   const started = prog.step > 0 || Object.keys(prog.choices).length > 0;
   const restart = started && !prog.done ? `<div class="restart">
@@ -455,7 +599,7 @@ function sceneFooter(sc, prog) {
   const onward = next ? `<a class="btn primary" href="${onwardHref(sc)}">On to ${esc(next.title)}</a>` : '';
   // A document from this campaign, offered as an optional break before the next scene.
   const docs = puzzlesFor(sc.id).filter((pz) => !(getState().desk || {})[pz.id]);
-  return `<div class="done">${laurel(40)}<p>Scene complete. Its cards are in your Codex.</p>
+  return `${ledgerEnd}<div class="done">${laurel(40)}<p>Scene complete. Its cards are in your Codex.</p>
     ${docs.map((pz) => `<a class="btn doc-offer" href="#/desk/${pz.id}"><span class="eyebrow">A document from this campaign</span>${esc(pz.title)}</a>`).join('')}
     ${onward}
     <a class="btn" href="${findCampaign(sc.campaign).c?.map ? `#/campaign/${sc.campaign}` : `#/wing/${sc.wing}`}">${findCampaign(sc.campaign).c?.map ? 'Back to the campaign' : 'Back to the era'}</a>
@@ -596,7 +740,7 @@ function renderCouncil(sc, s, chosen) {
     </figure>`;
 }
 
-function renderStep(sc, s, prog) {
+function renderStep(sc, s, prog, lg = null) {
   if (s.kind === 'brief') {
     const letters = letterBlocks(sc);
     return `<section class="step brief" id="step-${s.id}">
@@ -627,7 +771,7 @@ function renderStep(sc, s, prog) {
     const stage = s.stage || 'default';
     const council = stage === 'council' ? renderCouncil(sc, s, chosen) : '';
     if (!chosen) return `<section class="step decision stage-${stage}" id="step-${s.id}">
-        ${count}<h3 class="prompt">${esc(s.prompt)}</h3>
+        ${count}${lg ? ledgerNow(lg, sc, s) : ''}<h3 class="prompt">${esc(s.prompt)}</h3>
         ${mapHtml}${council}
         ${stage === 'letter' ? '<p class="eyebrow options-head">Your reply</p>' : ''}
         ${s.options.map((op) => `<button class="option" data-choose="${s.id}:${op.id}" ${op.place ? `data-at="${op.place}"` : ''}>${esc(op.label)}</button>`).join('')}
@@ -646,10 +790,17 @@ function renderStep(sc, s, prog) {
           <textarea id="why-${s.id}" rows="4">${esc(why)}</textarea>
           <button class="btn primary" data-reason-save="${s.id}:${o.id}">Save my reasoning</button> <button class="btn" data-reason-cancel>Cancel</button>
         </div></div>
-        ${o.consequence.map((b) => renderBlock(sc, b)).join('')}
+        ${consequenceFor(sc, s, o, lg).map((b) => renderBlock(sc, b)).join('')}
+        ${lg ? ledgerAfter(lg, sc, s, o.id) : ''}
         <button class="link-btn" data-reconsider="${s.id}">Reconsider this choice</button></section>`;
   }
   return '';
+}
+
+// A consequence block with a `when` shows only where his war meets it, as it stood before this decision.
+function consequenceFor(sc, d, o, lg) {
+  const his = lg && track(lg, 'his', { scene: sc.id, before: d.id });
+  return o.consequence.filter((b) => !b.when || (his && meets(b.when, his)));
 }
 
 // Each passage ends in a small dagger: tap it for the sources and Grumpa's verdict.
@@ -828,7 +979,19 @@ function findBlock(sc, id) {
     if (s.blocks) { const b = walk(s.blocks); if (b) return b; }
     if (s.outcome && s.outcome.id === id) return s.outcome;
     if (s.map && s.map.caption && s.map.caption.id === id) return s.map.caption;
-    if (s.options) for (const o of s.options) { const b = walk(o.consequence); if (b) return b; }
+    if (s.options) for (const o of s.options) {
+      const b = walk(o.consequence); if (b) return b;
+      const m = (o.moves || []).find((x) => x.why && x.why.id === id); if (m) return m.why;
+    }
+  }
+  if (sc.ledger) {
+    const ev = (sc.ledger.events || []).find((x) => x.why && x.why.id === id); if (ev) return ev.why;
+    const b = walk(sc.ledger.notes || []); if (b) return b;
+  }
+  const L = INDEX && sc.campaign && findCampaign(sc.campaign).c?.ledger;
+  if (L) {
+    const s = L.standings.find((x) => x.why && x.why.id === id); if (s) return s.why;
+    if (L.drift && L.drift.why && L.drift.why.id === id) return L.drift.why;
   }
   for (const c of sc.cards || []) { const b = walk(c.blocks); if (b) return b; }
   if (sc.transition) { const b = walk([sc.transition, sc.transition.route].filter(Boolean)); if (b) return b; }
@@ -855,9 +1018,10 @@ function bindBlocks(sc) {
 function openAbout(sc, b) {
   if (!b) return;
   const st = getState();
+  const sources = { ...((findCampaign(sc.campaign).c || {}).ledger?.sources || {}), ...(sc.sources || {}) };
   const srcLinks = (b.cites || []).map((c) => {
-    const key = Object.keys(sc.sources || {}).find((k) => c.startsWith(k));
-    const s = key && sc.sources[key];
+    const key = Object.keys(sources).find((k) => c.startsWith(k));
+    const s = key && sources[key];
     return `<li>${esc(c)}${s ? ` — <a href="${esc(s.url)}" target="_blank" rel="noopener">${esc(s.label)}</a>` : ''}</li>`;
   }).join('');
   const sheet = document.createElement('div');

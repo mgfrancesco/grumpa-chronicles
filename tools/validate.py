@@ -7,10 +7,62 @@ for mid, mp in idx.get('maps', {}).items():
     if not (root.parent / mp['src']).exists(): problems.append(f"map {mid}: missing file {mp['src']}")
 CONF = {'attested', 'inferred', 'reconstructed', 'counterfactual'}
 STAGES = {'letter', 'council', 'map'}
+_scene_cache = {}
+def scene_by_id(c, sid):
+    for s_ in c['scenes']:
+        if s_['id'] == sid and s_.get('file'):
+            if sid not in _scene_cache: _scene_cache[sid] = json.load(open(root / s_['file']))
+            return _scene_cache[sid]
+    return None
+def ledger_scene_ids(c):
+    lst = [s_['id'] for s_ in c['scenes'] if s_.get('file')]
+    t = c['ledger'].get('through')
+    return lst[:lst.index(t) + 1] if t in lst else lst
+def check_when(c, when, where, upto):
+    """A `when` names a decision in this or an earlier ledger scene, or a standing range."""
+    L = c['ledger']; out = []
+    if not isinstance(when, dict) or not (when.get('chose') or when.get('standing')): return [f"{where}: empty or malformed when"]
+    ch = when.get('chose')
+    if ch:
+        ids = ledger_scene_ids(c)
+        if ch.get('scene') not in ids or (upto in ids and ids.index(ch['scene']) > ids.index(upto)): out.append(f"{where}: when.chose names {ch.get('scene')}, not this or an earlier ledger scene")
+        else:
+            sc_ = scene_by_id(c, ch['scene'])
+            d_ = next((x for x in sc_['steps'] if x['id'] == ch.get('decision') and x.get('kind') == 'decision'), None)
+            if not d_: out.append(f"{where}: when.chose names missing decision {ch.get('decision')}")
+            elif not ch.get('options') or any(o not in {x['id'] for x in d_['options']} for o in ch['options']): out.append(f"{where}: when.chose names missing options {ch.get('options')}")
+    if when.get('standing'):
+        if when['standing'] not in {x['id'] for x in L['standings']}: out.append(f"{where}: when names unknown standing {when['standing']}")
+        for k in ('min', 'max'):
+            if k in when and when[k] not in range(5): out.append(f"{where}: when.{k} must be 0 to 4")
+        if 'min' not in when and 'max' not in when: out.append(f"{where}: a standing when needs min or max")
+    return out
 for w in idx['wings']:
     for c in w['campaigns']:
         if c.get('map') and c['map'] not in idx.get('maps', {}): problems.append(f"campaign {c['id']}: missing map {c['map']}")
         playable = [s['id'] for s in c['scenes'] if s.get('file')]
+        L = c.get('ledger')
+        lids = set()
+        if L:
+            def lcheck(b, where):
+                if not isinstance(b, dict) or not b.get('id') or not b.get('text'): problems.append(f"campaign {c['id']} ledger: {where} needs a block with id and text"); return
+                if b['id'] in lids: problems.append(f"campaign {c['id']} ledger: duplicate id {b['id']}")
+                lids.add(b['id'])
+                if b.get('confidence') not in CONF: problems.append(f"ledger {b['id']} bad confidence")
+                if b.get('confidence') != 'counterfactual' and not b.get('cites'): problems.append(f"ledger {b['id']} no cites")
+            if L.get('through') not in playable: problems.append(f"campaign {c['id']}: ledger.through {L.get('through')} is not a playable scene")
+            sids = [x.get('id') for x in L.get('standings', [])]
+            if not sids or len(set(sids)) != len(sids): problems.append(f"campaign {c['id']}: ledger needs standings with unique ids")
+            for x in L.get('standings', []):
+                if not x.get('title') or len(x.get('words', [])) != 5: problems.append(f"ledger standing {x.get('id')}: needs a title and five words")
+                if x.get('start') not in range(5): problems.append(f"ledger standing {x.get('id')}: start must be 0 to 4")
+                lcheck(x.get('why'), f"standing {x.get('id')}")
+            dr = L.get('drift')
+            if dr:
+                if dr.get('standing') not in sids or dr.get('toward') not in range(5): problems.append(f"campaign {c['id']}: ledger drift needs a known standing and toward 0 to 4")
+                lcheck(dr.get('why'), 'drift')
+            if not L.get('sources'): problems.append(f"campaign {c['id']}: ledger has no sources")
+        in_ledger = set(ledger_scene_ids(c)) if L else set()
         for s in c['scenes']:
             if s.get('site') and not s['site'].get('pleiades'): problems.append(f"{s['id']}: site without Pleiades id")
             if not s.get('file'):
@@ -90,6 +142,53 @@ for w in idx['wings']:
                     for pt in rt.get('points', []):
                         if not pt.get('pleiades') or 'lon' not in pt: problems.append(f"{sc['id']}: route point {pt.get('label')} needs lon/lat and a Pleiades id (unlocated places get no point)")
                         elif mp and not (mp['bounds'][0] <= pt['lon'] <= mp['bounds'][1] and mp['bounds'][2] <= pt['lat'] <= mp['bounds'][3]): problems.append(f"{sc['id']}: route point {pt['label']} outside the map")
+            if sc['id'] in in_ledger:
+                sids = {x['id'] for x in L['standings']}
+                def mcheck(m, where, block=True):
+                    if m.get('standing') not in sids: problems.append(f"{sc['id']}: {where} moves unknown standing {m.get('standing')}")
+                    if not isinstance(m.get('by'), int) or isinstance(m.get('by'), bool) or not m['by'] or abs(m['by']) > 4: problems.append(f"{sc['id']}: {where} needs a whole-number by, -4 to 4, not 0")
+                    if block:
+                        if not m.get('why'): problems.append(f"{sc['id']}: {where} move has no why"); return None
+                        check(m['why'], where)
+                        return m['why']
+                decs = {x['id']: x for x in sc['steps'] if x.get('kind') == 'decision'}
+                for d_ in decs.values():
+                    hist = d_.get('history') or []
+                    oids = {o['id']: o for o in d_['options']}
+                    if not hist: problems.append(f"{sc['id']}: decision {d_['id']} in the ledger needs a history list")
+                    for h in hist:
+                        if h not in oids: problems.append(f"{sc['id']}: history of {d_['id']} names missing option {h}")
+                        elif oids[h].get('kind') != 'historical': problems.append(f"{sc['id']}: history of {d_['id']} names {h}, which is not historical")
+                    for o in d_['options']:
+                        for m in o.get('moves', []):
+                            w_ = mcheck(m, f"option {d_['id']}/{o['id']}")
+                            if w_:
+                                cf = w_.get('confidence') == 'counterfactual'
+                                if o['id'] in hist and cf: problems.append(f"{sc['id']}: {w_['id']} moves the war as it was fought, so it cannot be counterfactual")
+                                if o['id'] not in hist and o.get('kind') != 'historical' and not cf: problems.append(f"{sc['id']}: {w_['id']} moves only his war, so it must be counterfactual")
+                        for b in o['consequence']:
+                            if 'when' in b:
+                                problems.extend(check_when(c, b['when'], f"{sc['id']}:{b['id']}", sc['id']))
+                                if b.get('confidence') != 'counterfactual': problems.append(f"{sc['id']}:{b['id']} a block shown only in his war must be counterfactual")
+                sl = sc.get('ledger') or {}
+                for ev in sl.get('events', []):
+                    if not ev.get('id') or not ev.get('label') or not ev.get('moves'): problems.append(f"{sc['id']}: ledger event needs id, label and moves")
+                    if ev.get('after') and ev['after'] not in decs: problems.append(f"{sc['id']}: event {ev.get('id')} comes after missing decision {ev['after']}")
+                    if ev.get('when'): problems.extend(check_when(c, ev['when'], f"{sc['id']}: event {ev.get('id')}", sc['id']))
+                    for m in ev.get('moves', []): mcheck(m, f"event {ev.get('id')}", block=False)
+                    if not ev.get('why'): problems.append(f"{sc['id']}: event {ev.get('id')} has no why")
+                    else: check(ev['why'], ev.get('id'))
+                for b in sl.get('notes', []):
+                    check(b, 'ledger note')
+                    if b.get('when'): problems.extend(check_when(c, b['when'], f"{sc['id']}:{b['id']}", sc['id']))
+                    if b.get('confidence') != 'counterfactual': problems.append(f"{sc['id']}:{b['id']} a ledger note describes his war, so it must be counterfactual")
+                clash = ids & lids
+                if clash: problems.append(f"{sc['id']}: block ids also used in the campaign ledger: {sorted(clash)}")
+            else:
+                for st in sc['steps']:
+                    for o in st.get('options', []):
+                        if o.get('moves') or any('when' in b for b in o['consequence']): problems.append(f"{sc['id']}: option {o['id']} has ledger moves or when-blocks, but the scene is outside the ledger")
+                if sc.get('ledger'): problems.append(f"{sc['id']}: ledger block on a scene outside the ledger")
             if sc.get('status') != 'checked': problems.append(f"{sc['id']}: status is {sc.get('status')} (not shippable)")
 # ---- Source Desk puzzles ----
 scene_ids = {s['id'] for w in idx['wings'] for c in w['campaigns'] for s in c['scenes'] if s.get('file')}
