@@ -40,7 +40,7 @@ export function meets(when, state) {
   return true;
 }
 
-// Run one track. mode is 'his' (Grumpa's counsel, unanswered = history) or 'fought'.
+// Run one track. mode is 'his' (Grumpa's counsel; unanswered, or one of the things done, = history) or 'fought'.
 // stop: null for the whole ledger, or {scene, at: 'start' | 'end'}, or {scene, before: decisionId}.
 // Returns {values, chosen, log}; each log entry has kind ('drift' | 'move' | 'event'), scene,
 // standing, by, from, to, why (a block) and, for moves, decision and option.
@@ -79,8 +79,11 @@ export function runTrack(c, scenes, counsel, mode, stop = null) {
     if (here && stop.at === 'start') return state;
     for (const d of decisionsOf(sc)) {
       if (here && stop.before === d.id) return state;
+      // His counsel counts alone only where it departs from what was done. A pick that is one of
+      // the things done counts everything done, so following history lands where history went.
       const his = mode === 'his' && ((counsel || {})[sc.id] || {})[d.id];
-      const pick = his && d.options.some((o) => o.id === his) ? [his] : historyOf(d);
+      const hist = historyOf(d);
+      const pick = his && d.options.some((o) => o.id === his) && !hist.includes(his) ? [his] : hist;
       chosen[sc.id][d.id] = pick;
       for (const oid of pick) {
         const o = d.options.find((x) => x.id === oid);
