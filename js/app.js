@@ -490,15 +490,17 @@ async function cropFor(map, pts) {
     aspect = vb[2] / vb[3];
   } catch { return null; }
   const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
-  const pad = 9;
-  let x = Math.min(...xs) - pad, w = Math.max(...xs) - Math.min(...xs) + 2 * pad;
-  let y = Math.min(...ys) - pad, h = Math.max(...ys) - Math.min(...ys) + 2 * pad;
-  // On screen the box is h/(w*aspect) times as tall as it is wide. Keep it between 3:4 and 7:5,
-  // and at least a third of the map wide.
+  // Labels sit to the right of their pins, so leave more room on that side.
+  const padL = 8, padR = 16, padY = 10;
+  let x = Math.min(...xs) - padL, w = Math.max(...xs) - Math.min(...xs) + padL + padR;
+  let y = Math.min(...ys) - padY, h = Math.max(...ys) - Math.min(...ys) + 2 * padY;
+  // On screen the box is h/(w*aspect) times as tall as it is wide. Keep it between 3:4 and 1:1,
+  // so it fits on a phone screen, and at least half the map wide, so labels stay at about
+  // twice their drawn size and no more.
   const grow = (lo, size, min) => (size >= min ? [lo, size] : [lo - (min - size) / 2, min]);
-  [x, w] = grow(x, w, 34);
+  [x, w] = grow(x, w, 50);
   [y, h] = grow(y, h, w * aspect * 0.75);
-  [x, w] = grow(x, w, Math.min(100, h / aspect / 1.4));
+  [x, w] = grow(x, w, Math.min(100, h / aspect));
   w = Math.min(w, 100); h = Math.min(h, 100);
   x = Math.max(0, Math.min(x, 100 - w)); y = Math.max(0, Math.min(y, 100 - h));
   if (w > 92 && h > 92) return null;
@@ -620,7 +622,7 @@ function renderStep(sc, s, prog) {
         ? `<span class="pin place-pin ${p.box ? 'box' : ''} ${sel}" style="left:${x}%;top:${y}%;${box}" aria-hidden="true"></span>`
         : `<button class="pin place-pin ${p.box ? 'box' : ''}" data-place="${p.id}" style="left:${x}%;top:${y}%;${box}" aria-label="${esc(p.label)}"></button>`;
     }) : [];
-    const mapHtml = map ? `<div class="decision-map">${renderMap(map, pins)}
+    const mapHtml = map ? `<div class="decision-map">${renderMap(map, pins)}${tapHint('See the map at full size')}
         <p class="map-hint">${chosen ? 'The place of your counsel is marked.' : 'Tap a place on the map to see the counsel that concerns it, or choose below.'}${s.map.caption ? `&nbsp;${srcButton(s.map.caption)}` : ''}</p></div>` : '';
     const stage = s.stage || 'default';
     const council = stage === 'council' ? renderCouncil(sc, s, chosen) : '';
