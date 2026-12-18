@@ -456,9 +456,12 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 .ledger.end { margin-top: 8px; }
 /* The start panel is compact: one line per standing, the rest folded. */
 .ledger.start { padding-bottom: 8px; }
-.lg-row.compact { display: flex; align-items: center; gap: 10px; margin: 6px 0; }
-.lg-row.compact .lg-words { margin: 0 !important; flex: 1; }
-.lg-scale.mini { flex: none; width: 96px; gap: 3px; }
+.lg-row.compact { margin: 8px 0 12px; }
+.lg-row.compact .lg-words { margin: 0 0 4px !important; }
+/* Small scale with its two end words either side, so the ends read without opening anything. */
+.lg-mini { display: grid; grid-template-columns: minmax(0, 1fr) 96px minmax(0, 1fr); align-items: center; gap: 8px; max-width: 520px; color: var(--ink-soft); font-size: var(--small); line-height: 1.2; }
+.lg-mini .lg-end:first-child { text-align: right; }
+.lg-scale.mini { width: 96px; gap: 3px; }
 .lg-scale.mini .lg-cell { height: 16px; border-radius: 4px; border-width: 2px; }
 .lg-fold { margin: 8px 0 4px; background: var(--paper); }
 .lg-fold summary { min-height: 48px; }

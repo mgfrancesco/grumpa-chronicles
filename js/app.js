@@ -337,8 +337,9 @@ function ledgerRows(lg, his, fought, withStart = false, compact = false) {
       const words = h === f
         ? `<strong>${esc(s.words[h])}</strong>`
         : `in your war <strong>${esc(s.words[h])}</strong>; as it was fought, ${esc(s.words[f])}`;
-      return `<div class="lg-row compact"><div class="lg-scale mini" aria-hidden="true">${cells}</div>
-        <p class="lg-words"><span class="lg-name">${esc(s.title)}</span>: ${words}.${dagger}</p></div>`;
+      return `<div class="lg-row compact">
+        <p class="lg-words"><span class="lg-name">${esc(s.title)}</span>: ${words}.${dagger}</p>
+        <div class="lg-mini" aria-hidden="true"><span class="lg-end">${esc(s.words[0])}</span><div class="lg-scale mini">${cells}</div><span class="lg-end">${esc(s.words[s.words.length - 1])}</span></div></div>`;
     }
     const words = h === f
       ? `<strong>${esc(s.words[h])}</strong>, in your war and as it was fought.`
