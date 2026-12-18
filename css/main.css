@@ -370,7 +370,7 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 .inter-actions { margin: 4px 0 8px; }
 .inter-actions [data-begin] { display: flex; width: 100%; }
 /* The intermission shows only the part of the map the move crosses */
-.inter-crop { position: relative; overflow: hidden; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper-2); }
+.inter-crop { position: relative; overflow: hidden; border-radius: 8px; border: 1px solid var(--rule); background: var(--paper-2); max-width: 520px; margin-inline: auto; }
 .inter-crop .map-wrap { margin: 0; }
 .inter-crop .svg-inline { border: none; border-radius: 0; }
 
