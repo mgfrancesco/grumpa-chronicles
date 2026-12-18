@@ -622,7 +622,7 @@ function renderStep(sc, s, prog) {
         ? `<span class="pin place-pin ${p.box ? 'box' : ''} ${sel}" style="left:${x}%;top:${y}%;${box}" aria-hidden="true"></span>`
         : `<button class="pin place-pin ${p.box ? 'box' : ''}" data-place="${p.id}" style="left:${x}%;top:${y}%;${box}" aria-label="${esc(p.label)}"></button>`;
     }) : [];
-    const mapHtml = map ? `<div class="decision-map">${renderMap(map, pins)}
+    const mapHtml = map ? `<div class="decision-map">${renderMap(map, pins)}${tapHint('See the map at full size')}
         <p class="map-hint">${chosen ? 'The place of your counsel is marked.' : 'Tap a place on the map to see the counsel that concerns it, or choose below.'}${s.map.caption ? `&nbsp;${srcButton(s.map.caption)}` : ''}</p></div>` : '';
     const stage = s.stage || 'default';
     const council = stage === 'council' ? renderCouncil(sc, s, chosen) : '';
