@@ -118,7 +118,101 @@
               }
             }
           ],
-          "map": "samnium-north"
+          "map": "samnium-north",
+          "ledger": {
+            "through": "samnites-04-peace",
+            "sources": {
+              "Livy": {
+                "label": "Livy, Ab urbe condita (Latin and Roberts 1912 English, Perseus Digital Library)",
+                "url": "https://github.com/PerseusDL/canonical-latinLit/tree/master/data/phi0914/phi001"
+              },
+              "Appian": {
+                "label": "Appian, Samnite History (Greek, ed. L. Mendelssohn, Teubner 1879; Perseus Digital Library)",
+                "url": "https://github.com/PerseusDL/canonical-greekLit/tree/master/data/tlg0551/tlg004"
+              },
+              "Diodorus": {
+                "label": "Diodorus Siculus, Bibliotheca historica, books 18–20 (Greek, ed. Bekker, Dindorf and Fischer, Teubner 1903–1906; Perseus Digital Library)",
+                "url": "https://github.com/PerseusDL/canonical-greekLit/tree/master/data/tlg0060/tlg001"
+              }
+            },
+            "standings": [
+              {
+                "id": "anger",
+                "title": "Rome's anger",
+                "words": [
+                  "content",
+                  "cool",
+                  "wary",
+                  "angry",
+                  "burning for revenge"
+                ],
+                "start": 3,
+                "why": {
+                  "id": "ledger-start-anger",
+                  "text": "Rome's anger starts at angry. The placing is ours. In 322 Samnium handed over the body of Brutulus Papius and his goods. Rome accepted nothing but the captives and whatever booty it recognised; for the rest the surrender went for nothing. In another account Rome voted to receive no more Samnite embassies and to make war without truce or herald until Samnium was taken by force.",
+                  "cites": [
+                    "Livy 8.39.13–15",
+                    "Appian, Samn. 4.2"
+                  ],
+                  "confidence": "reconstructed"
+                }
+              },
+              {
+                "id": "strength",
+                "title": "Strength in the field",
+                "words": [
+                  "Rome far stronger",
+                  "Rome stronger",
+                  "even",
+                  "Samnium stronger",
+                  "Samnium far stronger"
+                ],
+                "start": 2,
+                "why": {
+                  "id": "ledger-start-strength",
+                  "text": "Strength in the field starts at even. The placing is ours. In 322 the Samnites were heavily beaten; now both consular armies are shut in the valley at the Caudine Forks.",
+                  "cites": [
+                    "Livy 8.39.8–10",
+                    "Livy 9.2.9–10"
+                  ],
+                  "confidence": "reconstructed"
+                }
+              },
+              {
+                "id": "italy",
+                "title": "Italy",
+                "words": [
+                  "firm for Rome",
+                  "leaning to Rome",
+                  "wavering",
+                  "leaning to Samnium",
+                  "rising with Samnium"
+                ],
+                "start": 1,
+                "why": {
+                  "id": "ledger-start-italy",
+                  "text": "Italy starts leaning to Rome. The placing is ours. Luceria in Apulia is a good and faithful ally, and Rome marches to help it for fear that all Apulia will fall away under the present terror.",
+                  "cites": [
+                    "Livy 9.2.5"
+                  ],
+                  "confidence": "reconstructed"
+                }
+              }
+            ],
+            "drift": {
+              "standing": "strength",
+              "toward": 2,
+              "why": {
+                "id": "ledger-drift",
+                "text": "Between scenes, strength in the field moves one step back toward even, in your war and in the war as it was fought. The rule is ours. Armies are raised again: at Saticula the Samnites call fresh soldiers from home, and after Lautulae a new army comes from Rome.",
+                "cites": [
+                  "Livy 9.22.2",
+                  "Livy 9.23.6"
+                ],
+                "confidence": "reconstructed"
+              }
+            }
+          }
         }
       ]
     },

@@ -424,3 +424,33 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 .map-wrap img[hidden], .viewer img[hidden] { display: none; }
 .viewer .svg-inline { max-width: none; }
 .viewer .svg-inline svg { width: 760px; max-width: none; height: auto; margin: 0 auto; background: var(--paper); border-radius: 6px; }
+
+/* The ledger: standings carried from scene to scene (js/ledger.js). Words carry the meaning;
+   the five cells only show where each war stands on the scale. */
+.ledger { background: var(--paper-2); border-radius: 10px; padding: 12px 14px 6px; margin: 16px 0 8px; }
+.ledger h2 { margin-top: .2em; }
+.ledger p { margin: 0 0 8px; }
+.lg-intro { color: var(--ink-soft); }
+.lg-row { margin: 10px 0 14px; }
+.lg-name { font-weight: 600; margin: 0 0 4px !important; }
+.lg-scale { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; max-width: 420px; }
+.lg-cell { display: inline-block; height: 22px; border-radius: 6px; border: 2px solid var(--rule); background: var(--paper); position: relative; }
+.lg-scale .lg-cell { display: block; }
+.lg-cell.fought { border-color: var(--ink); }
+.lg-cell.his { background: var(--accent); border-color: var(--accent); }
+.lg-cell.his.fought { box-shadow: 0 0 0 3px var(--paper-2), 0 0 0 5px var(--ink); }
+.lg-ends { display: flex; justify-content: space-between; gap: 12px; max-width: 420px; color: var(--ink-soft); font-size: var(--small); line-height: 1.25; margin: 4px 0; }
+.lg-ends span:last-child { text-align: right; }
+.lg-words { margin-top: 2px !important; }
+.lg-key { color: var(--ink-soft); font-size: var(--small); display: flex; align-items: center; flex-wrap: wrap; gap: 6px 8px; }
+.lg-key .lg-cell { width: 32px; height: 20px; }
+.lg-key .lg-cell.fought { margin-left: 10px; }
+.lg-lines { border-top: 1px solid var(--rule); padding-top: 8px; margin-top: 4px; }
+.lg-move { margin: 6px 0 12px; }
+.lg-move.counterfactual { border-left: 4px solid var(--cf); padding-left: 12px; }
+.lg-what { font-weight: 600; margin: 0 0 2px !important; }
+.lg-pre { font-weight: 400; font-variant: small-caps; letter-spacing: .04em; color: var(--ink-soft); }
+.lg-why { margin: 0 !important; }
+.lg-now { background: var(--paper-2); border-radius: 8px; padding: 8px 12px; margin: 8px 0 4px; }
+.lg-after { border-top: 1px solid var(--rule); padding-top: 8px; margin: 8px 0 12px; }
+.ledger.end { margin-top: 8px; }
