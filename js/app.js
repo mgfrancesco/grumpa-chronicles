@@ -1,5 +1,5 @@
 import { grumpa, laurel } from './art.js';
-import { load, getState, update, pull, setRemoteListener, syncEnabled, resetProgress } from './store.js';
+import { load, getState, update, pull, setRemoteListener, syncEnabled, syncKey, resetProgress } from './store.js';
 import { addDispute, retryUnsent, sendMark } from './feedback.js';
 import { CONFIG } from './config.js';
 
@@ -78,47 +78,72 @@ const backLink = (href = '#/', label = 'The study') => `<nav class="topnav"><a c
 
 // ---------- home: Grumpa's study ----------
 
-function renderHome() {
-  const st = getState();
-  const current = Object.entries(st.progress).find(([id, p]) => !p.done && SCENE_FILES[id]);
-  const welcome = !st.welcomeSeen && !Object.keys(st.progress).length && !st.laurels.length;
-  // Volumes with playable scenes first, then those in preparation; index.json order within each group.
-  const scenesOf = (w) => w.campaigns.flatMap((c) => c.scenes);
-  const wings = [...INDEX.wings].sort((a, b) => (scenesOf(b).some((s) => s.file) ? 1 : 0) - (scenesOf(a).some((s) => s.file) ? 1 : 0));
-  app.innerHTML = `
-  <header class="study-head">
-    <div class="portrait">${grumpa('study', { size: 132 })}</div>
-    <div>
-      <h1>Grumpa's Chronicle</h1>
-      <p class="sub">Ancient and pre-modern history, one decision at a time.</p>
-    </div>
-  </header>
-  <main class="page">
-    ${welcome ? `<div class="welcome"><p><a href="#/help">New here? Start with How to play.</a></p><button class="btn quiet-btn" data-welcome-dismiss>Dismiss</button></div>` : ''}
-    ${current ? `<a class="continue" href="#/scene/${current[0]}"><span class="eyebrow">Continue</span><strong>${esc(sceneTitle(current[0]))}</strong></a>` : ''}
-    <h2 class="shelf-title">The shelf</h2>
-    <div class="shelf">
-      ${wings.map((w) => {
-        const ready = scenesOf(w).filter((s) => s.file).length;
-        const done = scenesOf(w).filter((s) => st.laurels.includes(s.id)).length;
-        return `<a class="volume" data-palette="${w.palette}" href="#/wing/${w.id}">
-          <span class="spine"></span>
-          <span class="vol-text"><strong>${esc(w.title)}</strong><span class="dates">${esc(w.dates)}</span>
-          <span class="blurb">${esc(w.blurb)}</span>
-          <span class="status">${ready ? `${ready} scene${ready > 1 ? 's' : ''} ready${done ? ` · ${done} ${laurel(18)}` : ''}` : 'In preparation'}</span></span>
-        </a>`;
-      }).join('')}
-    </div>
-    <h2 class="shelf-title">Lenses</h2>
-    <p class="quiet">Themes that run across every era. They open as the eras fill.</p>
-    <div class="lenses">${INDEX.lenses.map((l) => `<span class="lens">${esc(l.title)}</span>`).join('')}</div>
-    <nav class="desk">
+// Where a volume opens: straight to its campaign when it has only one campaign with a map and scenes to play.
+function volumeHref(w) {
+  const live = w.campaigns.filter((c) => c.scenes.some((s) => s.file));
+  return live.length === 1 && live[0].map && w.campaigns.length === 1 ? `#/campaign/${live[0].id}` : `#/wing/${w.id}`;
+}
+
+// The scene to pick up from the study: the unfinished one he touched last; failing that,
+// the scene after the one he finished last, if it is ready and not yet finished.
+function resumePoint(st) {
+  const played = Object.entries(st.progress).filter(([id]) => SCENE_FILES[id]);
+  const latest = (list) => list.reduce((a, b) => ((b[1].at || 0) > (a[1].at || 0) ? b : a), list[0]);
+  const open = played.filter(([, p]) => !p.done && (p.step > 0 || Object.keys(p.choices || {}).length));
+  if (open.length) return { id: latest(open)[0], label: 'Continue' };
+  const done = played.filter(([, p]) => p.done);
+  if (!done.length) return null;
+  const sc = { id: latest(done)[0], campaign: findCampaignOf(latest(done)[0]) };
+  const next = nextScene(sc);
+  return next && !st.laurels.includes(next.id) ? { id: next.id, label: 'Next scene' } : null;
+}
+
+const NAV = () => `<nav class="study-nav">
       <a class="btn" href="#/codex">Codex</a>
       <a class="btn" href="#/notebook">Notebook</a>
       <a class="btn" href="#/desk">Source Desk</a>
       <a class="btn" href="#/help">How to play</a>
-      <a class="btn quiet-btn" href="#/settings">Settings</a>
-    </nav>
+      <a class="btn" href="#/settings">Settings</a>
+    </nav>`;
+
+function renderHome() {
+  const st = getState();
+  const current = resumePoint(st);
+  const welcome = !st.welcomeSeen && !Object.keys(st.progress).length && !st.laurels.length;
+  // Volumes with playable scenes on the shelf; those in preparation in a short list under it.
+  const scenesOf = (w) => w.campaigns.flatMap((c) => c.scenes);
+  const ready = INDEX.wings.filter((w) => scenesOf(w).some((s) => s.file));
+  const later = INDEX.wings.filter((w) => !scenesOf(w).some((s) => s.file));
+  app.innerHTML = `
+  <header class="study-head">
+    <div class="study-id">
+      <div class="portrait">${grumpa('study', { size: 132 })}</div>
+      <div>
+        <h1>Grumpa's Chronicle</h1>
+        <p class="sub">Ancient and pre-modern history, one decision at a time.</p>
+      </div>
+    </div>
+    ${NAV()}
+  </header>
+  <main class="page">
+    ${welcome ? `<div class="welcome"><p><a href="#/help">New here? Start with How to play.</a></p><button class="btn quiet-btn" data-welcome-dismiss>Dismiss</button></div>` : ''}
+    ${current ? `<a class="continue" href="#/scene/${current.id}"><span class="eyebrow">${current.label}</span><strong>${esc(sceneTitle(current.id))}</strong></a>` : ''}
+    <h2 class="shelf-title">The shelf</h2>
+    <div class="shelf">
+      ${ready.map((w) => {
+        const n = scenesOf(w).filter((s) => s.file).length;
+        const done = scenesOf(w).filter((s) => st.laurels.includes(s.id)).length;
+        return `<a class="volume" data-palette="${w.palette}" href="${volumeHref(w)}">
+          <span class="spine"></span>
+          <span class="vol-text"><strong>${esc(w.title)}</strong><span class="dates">${esc(w.dates)}</span>
+          <span class="blurb">${esc(w.blurb)}</span>
+          <span class="status">${n} scene${n > 1 ? 's' : ''} ready${done ? ` · ${done} of ${n} finished ${laurel(18)}` : ''}</span></span>
+        </a>`;
+      }).join('')}
+    </div>
+    ${later.length ? `<h2 class="shelf-title">In preparation</h2>
+    <ul class="later">${later.map((w) => `<li data-palette="${w.palette}"><a href="#/wing/${w.id}"><span class="spine-dot" aria-hidden="true"></span><span><strong>${esc(w.title)}</strong> <span class="dates">${esc(w.dates)}</span></span></a></li>`).join('')}</ul>` : ''}
+    <p class="lenses-line"><span class="lenses-head">Lenses to come.</span> Themes that run across every era, opening as the eras fill: ${INDEX.lenses.map((l) => esc(l.title)).join(', ')}.</p>
   </main>`;
   app.querySelector('[data-welcome-dismiss]')?.addEventListener('click', () => {
     update((s) => { s.welcomeSeen = true; });
@@ -135,7 +160,7 @@ const HELP = [
   'A finished scene earns a laurel, and its cards go to your Codex. Cards are graded Canon, Specialist or Frontier, from the familiar narrative sources to recent excavation and current debate.',
   'Each campaign page keeps your counsel beside what happened, decision by decision.',
   'When you finish a scene you can go on to the next by the campaign map, which shows where and when the next scene falls; the line drawn between two places is ours unless a source gives the route. After a scene the Source Desk may also hold a document from the campaign, an inscription, a coin or a passage of text, for you to read for yourself; where scholars disagree, it shows their readings and which one the editors print. After any decision you can add your reasoning; it is kept with your counsel on the campaign page.',
-  'Text size is in Settings. Progress saves after every choice and follows you between your phone and computer.'
+  'Text size is in Settings. Progress saves after every choice and follows you between your phone and computer. Settings also shows your personal link, to open the game on another device.'
 ];
 
 function renderHelp() {
@@ -167,12 +192,11 @@ function renderWing(id) {
     ${w.campaigns.map((c) => `
       <section class="campaign">
         <h2>${esc(c.title)}</h2>
-        ${c.map ? `<a class="btn primary" href="#/campaign/${c.id}">Open the campaign map</a>` : ''}
-        <ol class="scenes">
+        ${c.map && c.scenes.some((s) => s.file) ? `<a class="btn primary" href="#/campaign/${c.id}">Open the campaign</a>` : `<ol class="scenes">
           ${c.scenes.map((s) => s.file
             ? `<li><a class="scene-link" href="#/scene/${s.id}"><span><strong>${esc(s.title)}</strong><span class="dates">${esc(s.date || '')}</span></span>${st.laurels.includes(s.id) ? laurel(30) : '<span class="go">Begin ›</span>'}</a></li>`
             : `<li class="planned">More scenes in preparation</li>`).join('')}
-        </ol>
+        </ol>`}
       </section>`).join('')}
   </main>`;
 }
@@ -199,7 +223,7 @@ function renderMap(map, pins, enlarge = false) {
 }
 
 // iPhone has no hover, so every picture that opens the viewer says so in plain sight.
-const tapHint = () => '<button class="tap-hint" data-enlarge>Tap to enlarge</button>';
+const tapHint = (label = 'Tap to enlarge') => `<button class="tap-hint" data-enlarge>${esc(label)}</button>`;
 
 async function renderCampaign(id) {
   const { w, c } = findCampaign(id);
@@ -239,11 +263,18 @@ async function renderCampaign(id) {
     SCENES[s.id] = sc;
   }
 
+  const resume = nextUp && (() => {
+    const p = st.progress[nextUp.id];
+    const started = p && !p.done && (p.step > 0 || Object.keys(p.choices || {}).length);
+    return `<a class="btn primary begin" href="#/scene/${nextUp.id}">${started ? 'Resume' : 'Begin'} ${c.scenes.indexOf(nextUp) + 1}. ${esc(nextUp.title)}</a>`;
+  })();
+  const allDone = playable.length && !nextUp;
   app.innerHTML = `
   <main class="page campaign-page">
-    ${backLink(`#/wing/${w.id}`, w.title)}
+    ${volumeHref(w) === `#/campaign/${c.id}` ? backLink() : backLink(`#/wing/${w.id}`, w.title)}
     <h1>${esc(c.title)}</h1>
     <p class="sub">${esc(w.title)}</p>
+    ${resume || ''}${allDone ? `<p class="all-done">${laurel(24)} All ${playable.length} scenes finished.</p>` : ''}
     ${map ? renderMap(map, pins, true) : ''}
     ${map && map.credit ? `<details class="map-credit"><summary>Where the places come from</summary><p>${esc(map.credit)}</p></details>` : ''}
     <ol class="scenes">
@@ -310,6 +341,7 @@ async function renderScene(id) {
     const [dec, opt] = b.dataset.choose.split(':');
     update((s) => {
       s.progress[id].choices[dec] = opt;
+      s.progress[id].at = Date.now();
       s.counsel = s.counsel || {};
       (s.counsel[id] = s.counsel[id] || {})[dec] = opt;
     });
@@ -318,7 +350,7 @@ async function renderScene(id) {
   app.querySelectorAll('[data-reconsider]').forEach((b) => b.addEventListener('click', () => {
     const dec = b.dataset.reconsider;
     const idx = sc.steps.findIndex((s) => s.id === dec);
-    update((s) => { delete s.progress[id].choices[dec]; s.progress[id].step = idx; });
+    update((s) => { delete s.progress[id].choices[dec]; s.progress[id].step = idx; s.progress[id].at = Date.now(); });
     renderScene(id).then(() => document.getElementById(`step-${dec}`)?.scrollIntoView({ block: 'start' }));
   }));
   app.querySelectorAll('[data-place]').forEach((pin) => pin.addEventListener('click', () => {
@@ -362,14 +394,20 @@ async function renderScene(id) {
     const newStep = prog.step + 1;
     update((s) => {
       s.progress[id].step = newStep;
+      s.progress[id].at = Date.now();
       const step = sc.steps[newStep];
       if (step && step.kind === 'cards') for (const c of step.cards) s.cards[c] = s.cards[c] || { at: new Date().toISOString(), scene: id };
+      // Reaching the last step finishes the scene: the laurel and the way on come straight after it.
+      if (newStep === sc.steps.length - 1 && step && step.kind !== 'decision') {
+        s.progress[id].done = true;
+        if (!s.laurels.includes(id)) s.laurels.push(id);
+      }
     });
     renderScene(id).then(() => document.getElementById(`step-${sc.steps[newStep].id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' }));
   });
   const fin = app.querySelector('[data-finish]');
   if (fin) fin.addEventListener('click', () => {
-    update((s) => { s.progress[id].done = true; if (!s.laurels.includes(id)) s.laurels.push(id); });
+    update((s) => { s.progress[id].done = true; s.progress[id].at = Date.now(); if (!s.laurels.includes(id)) s.laurels.push(id); });
     renderScene(id);
   });
   const rs = app.querySelector('[data-restart]');
@@ -378,15 +416,23 @@ async function renderScene(id) {
     rs.addEventListener('click', () => { box.hidden = false; rs.hidden = true; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
     app.querySelector('[data-restart-no]').addEventListener('click', () => { box.hidden = true; rs.hidden = false; });
     app.querySelector('[data-restart-yes]').addEventListener('click', () => {
-      update((s) => { s.progress[id] = { step: 0, choices: {}, done: false }; });
+      update((s) => { s.progress[id] = { step: 0, choices: {}, done: false, at: Date.now() }; });
       renderScene(id);
     });
   }
   const again = app.querySelector('[data-replay]');
-  if (again) again.addEventListener('click', () => {
-    update((s) => { s.progress[id] = { step: 0, choices: {}, done: false }; });
-    renderScene(id);
-  });
+  if (again) {
+    const box = app.querySelector('.replay .confirm');
+    again.addEventListener('click', () => { box.hidden = false; again.hidden = true; box.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); });
+    app.querySelector('[data-replay-no]').addEventListener('click', () => { box.hidden = true; again.hidden = false; });
+    app.querySelector('[data-replay-yes]').addEventListener('click', () => {
+      update((s) => { s.progress[id] = { step: 0, choices: {}, done: false, at: Date.now() }; });
+      renderScene(id).then(() => window.scrollTo(0, 0));
+    });
+  }
+  app.querySelectorAll('details.card-fold').forEach((d) => d.addEventListener('toggle', () => {
+    if (d.open) OPEN_CARDS.add(d.dataset.card); else OPEN_CARDS.delete(d.dataset.card);
+  }));
 }
 
 function campaignBack(sc, w) {
@@ -412,7 +458,10 @@ function sceneFooter(sc, prog) {
   return `<div class="done">${laurel(40)}<p>Scene complete. Its cards are in your Codex.</p>
     ${docs.map((pz) => `<a class="btn doc-offer" href="#/desk/${pz.id}"><span class="eyebrow">A document from this campaign</span>${esc(pz.title)}</a>`).join('')}
     ${onward}
-    <a class="btn" href="${findCampaign(sc.campaign).c?.map ? `#/campaign/${sc.campaign}` : `#/wing/${sc.wing}`}">${findCampaign(sc.campaign).c?.map ? 'Back to the campaign' : 'Back to the era'}</a> <button class="btn quiet-btn" data-replay>Play again</button></div>`;
+    <a class="btn" href="${findCampaign(sc.campaign).c?.map ? `#/campaign/${sc.campaign}` : `#/wing/${sc.wing}`}">${findCampaign(sc.campaign).c?.map ? 'Back to the campaign' : 'Back to the era'}</a>
+    <div class="replay"><button class="btn quiet-btn" data-replay>Play again</button>
+      <div class="confirm" hidden><p>Play this scene again from the beginning? Your laurel, your cards and your answers in the campaign record are kept.</p>
+        <button class="btn primary" data-replay-yes>Yes, play it again</button> <button class="btn" data-replay-no>Keep it as it is</button></div></div></div>`;
 }
 
 function onwardHref(sc) {
@@ -432,6 +481,30 @@ function nextScene(sc) {
 // ---------- intermission: the campaign map between two scenes ----------
 // Started by his tap on "On to …"; Skip always shows the end at once; reduced motion shows only the end.
 
+// The box (in % of the map) around the points of a move, padded, at least a third of the map wide,
+// and no wider than the map. Needs the map's own proportions, read from its viewBox.
+async function cropFor(map, pts) {
+  let aspect;
+  try {
+    const vb = (await svgText(map.src)).match(/viewBox="([\d.\s-]+)"/)[1].trim().split(/\s+/).map(Number);
+    aspect = vb[2] / vb[3];
+  } catch { return null; }
+  const xs = pts.map((p) => p[0]); const ys = pts.map((p) => p[1]);
+  const pad = 9;
+  let x = Math.min(...xs) - pad, w = Math.max(...xs) - Math.min(...xs) + 2 * pad;
+  let y = Math.min(...ys) - pad, h = Math.max(...ys) - Math.min(...ys) + 2 * pad;
+  // On screen the box is h/(w*aspect) times as tall as it is wide. Keep it between 3:4 and 7:5,
+  // and at least a third of the map wide.
+  const grow = (lo, size, min) => (size >= min ? [lo, size] : [lo - (min - size) / 2, min]);
+  [x, w] = grow(x, w, 34);
+  [y, h] = grow(y, h, w * aspect * 0.75);
+  [x, w] = grow(x, w, Math.min(100, h / aspect / 1.4));
+  w = Math.min(w, 100); h = Math.min(h, 100);
+  x = Math.max(0, Math.min(x, 100 - w)); y = Math.max(0, Math.min(y, 100 - h));
+  if (w > 92 && h > 92) return null;
+  return { x, y, w, h, ratio: `${(w * aspect).toFixed(3)} / ${h.toFixed(3)}` };
+}
+
 async function renderOn(id) {
   const sc = await scene(id);
   const { w, c } = findCampaign(sc.campaign);
@@ -450,20 +523,16 @@ async function renderOn(id) {
     ? (() => { const [x, y] = project(map, s.site); return `<span class="pin scene-pin ${cls}" style="left:${x}%;top:${y}%" aria-hidden="true"><span class="dot">${c.scenes.indexOf(s) + 1}</span></span>`; })()
     : '';
 
+  // Show only the part of the map the move crosses, so its labels stay legible on a phone.
+  const crop = moving ? await cropFor(map, pts) : null;
+  const wrapStyle = crop ? `style="position:absolute;width:${100 / crop.w * 100}%;left:${-crop.x / crop.w * 100}%;top:${-crop.y / crop.h * 100}%"` : '';
+
   app.innerHTML = `
   <main class="page intermission">
     ${backLink(`#/campaign/${c.id}`, 'The campaign map')}
     <p class="eyebrow">On to the next scene</p>
     <h1>${esc(next.title)}</h1>
     <p class="inter-date"><span data-date>${esc(from.date || '')}</span></p>
-    <div class="map-wrap inter-map">
-      <img src="${esc(map.src)}" alt="${esc(map.alt)}" class="map-img">
-      ${moving ? `<svg class="inter-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        <polyline points="${pts.map(([x, y]) => `${x},${y}`).join(' ')}" class="${t.route ? 'sourced' : 'ours'}"/></svg>` : ''}
-      ${dot(from, 'done')}${dot(next, 'next')}
-      ${moving ? `<span class="inter-marker" style="left:${x0}%;top:${y0}%" aria-hidden="true"></span>` : ''}
-    </div>
-    ${moving && !t.route ? '<p class="line-key"><span class="swatch" aria-hidden="true"></span>the line is ours</p>' : ''}
     <div class="inter-caption" hidden>
       ${renderBlock(sc, t)}
       ${t.route ? renderBlock(sc, t.route) : ''}
@@ -471,9 +540,21 @@ async function renderOn(id) {
     <div class="inter-actions">
       <button class="btn" data-skip>Skip</button>
       <a class="btn primary" href="#/scene/${next.id}" data-begin hidden>Begin ${esc(next.title)}</a>
-      <a class="btn quiet-btn" href="#/campaign/${c.id}">Back to the campaign</a>
     </div>
+    ${crop ? `<div class="inter-crop" style="aspect-ratio:${crop.ratio}">` : ''}
+    <div class="map-wrap inter-map" ${wrapStyle}>
+      <img src="${esc(map.src)}" alt="${esc(map.alt)}" class="map-img">
+      ${moving ? `<svg class="inter-route" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        <polyline points="${pts.map(([x, y]) => `${x},${y}`).join(' ')}" class="${t.route ? 'sourced' : 'ours'}"/></svg>` : ''}
+      ${dot(from, 'done')}${dot(next, 'next')}
+      ${moving ? `<span class="inter-marker" style="left:${x0}%;top:${y0}%" aria-hidden="true"></span>` : ''}
+    </div>
+    ${crop ? '</div>' : ''}
+    ${moving && !t.route ? '<p class="line-key"><span class="swatch" aria-hidden="true"></span>the line is ours</p>' : ''}
+    <button class="tap-hint" data-whole-map>See the whole map</button>
+    <a class="btn quiet-btn" href="#/campaign/${c.id}">Back to the campaign</a>
   </main>`;
+  app.querySelector('[data-whole-map]').addEventListener('click', () => openFigure(app.querySelector('.inter-map .map-img')));
   bindBlocks(sc);
 
   const marker = app.querySelector('.inter-marker');
@@ -523,7 +604,8 @@ function renderStep(sc, s, prog) {
       <h3 class="speaker">${esc(s.title)}</h3>${s.blocks.map((b) => renderBlock(sc, b)).join('')}</section>`;
   if (s.kind === 'cards') return `<section class="step cards" id="step-${s.id}">
       <h3 class="speaker">${esc(s.title)}</h3>
-      ${s.cards.map((cid) => renderCard(sc, sc.cards.find((c) => c.id === cid))).join('')}</section>`;
+      <p class="quiet">${s.cards.length} cards, now in your Codex. Tap a title to read it here.</p>
+      ${s.cards.map((cid) => renderCardFold(sc, sc.cards.find((c) => c.id === cid))).join('')}</section>`;
   if (s.kind === 'decision') {
     const chosen = prog.choices[s.id];
     const decisions = sc.steps.filter((x) => x.kind === 'decision');
@@ -598,9 +680,9 @@ function renderFigure(f, sc, b) {
       <p class="eyebrow step-of" aria-live="polite"></p>
       ${f.steps.map((s, i) => `<div class="step-cap" data-cap="${i + 1}" hidden>${renderBlock(sc, s)}</div>`).join('')}
       <div class="step-btns">
-        <button class="btn primary" data-step-next>Next</button>
-        <button class="btn" data-step-all>Show all</button>
-        <button class="btn" data-step-again hidden>Step through it</button>
+        <button class="btn diagram-btn" data-step-next>Next step of the diagram</button>
+        <button class="btn diagram-btn quiet-btn" data-step-all>Show it all</button>
+        <button class="btn diagram-btn quiet-btn" data-step-again hidden>Step through it again</button>
       </div></div>` : ''}
     ${tapHint()}
   </figure>`;
@@ -692,9 +774,10 @@ async function bindStepped(fig) {
 function openFigure(img) {
   const wrap = document.createElement('div');
   wrap.className = 'viewer';
-  wrap.innerHTML = `<img src="${img.getAttribute('src')}" alt="${esc(img.alt)}">
-    <p class="quiet">Turn the phone sideways for a larger view.</p>
-    <button class="btn primary" data-close>Close</button>`;
+  const drawn = /\.svg$/.test(img.getAttribute('src'));
+  wrap.innerHTML = `<button class="btn primary" data-close>Close</button>
+    <div class="viewer-body ${drawn ? 'full-size' : ''}"><img src="${img.getAttribute('src')}" alt="${esc(img.alt)}"></div>
+    <p class="quiet">${drawn ? 'Shown at full size. Scroll to see the rest; tap anywhere to close.' : 'Turn the phone sideways for a larger view.'}</p>`;
   document.body.appendChild(wrap);
   wrap.addEventListener('click', () => wrap.remove());
   inlineSvgs(wrap);
@@ -709,10 +792,21 @@ function renderQuote(q) {
   </figure>`;
 }
 
-function renderCard(sc, c) {
+// In a scene the deeper cut is a list of titles; each card opens in place. Open cards stay open
+// when the scene redraws (after the sources sheet closes, for instance).
+const OPEN_CARDS = new Set();
+function renderCardFold(sc, c) {
+  if (!c) return '';
+  return `<details class="card-fold" data-card="${esc(c.id)}" ${OPEN_CARDS.has(c.id) ? 'open' : ''}>
+    <summary><span class="tier tier-${c.tier}">${TIER_LABEL[c.tier] || ''}</span><span class="fold-title">${esc(c.title)}</span></summary>
+    ${renderCard(sc, c, true)}
+  </details>`;
+}
+
+function renderCard(sc, c, folded = false) {
   if (!c) return '';
   return `<article class="card" id="card-${c.id}">
-    <header><span class="tier tier-${c.tier}">${TIER_LABEL[c.tier] || ''}</span><h4>${esc(c.title)}</h4></header>
+    ${folded ? '' : `<header><span class="tier tier-${c.tier}">${TIER_LABEL[c.tier] || ''}</span><h4>${esc(c.title)}</h4></header>`}
     ${c.ruling ? `<p class="ruling">Grumpa's ruling (${esc(c.ruling.date)}): ${esc(c.ruling.note)}</p>` : ''}
     ${c.blocks.map((b) => renderBlock(sc, b)).join('')}
   </article>`;
@@ -982,6 +1076,38 @@ function findCampaignOf(sceneId) {
 
 // ---------- settings ----------
 
+// His personal link, so he can open the game on another device, or again after losing the icon.
+const personalLink = () => `${location.origin}${location.pathname}?key=${encodeURIComponent(syncKey())}`;
+
+function syncSection() {
+  if (!syncEnabled()) return '<p>Your progress is saved on this device only. To keep it in step with another device, open the game from your personal link.</p>';
+  const link = personalLink();
+  const mail = `mailto:?subject=${encodeURIComponent("Grumpa's Chronicle: my personal link")}&body=${encodeURIComponent(`Open this link to play with my progress:\n\n${link}`)}`;
+  return `<p>Your progress is kept in step between your phone and computer.</p>
+    <h3 class="sub-head">Your personal link</h3>
+    <p>Open this link on any phone or computer to play with the same progress. Keep it to yourself: anyone with it can see and change your progress.</p>
+    <input class="link-box" type="text" readonly value="${esc(link)}" aria-label="Your personal link">
+    <div class="row wrap"><button class="btn primary" data-copy-link>Copy the link</button>
+      <a class="btn" href="${esc(mail)}">Email it to myself</a></div>
+    <p class="copied quiet" aria-live="polite"></p>
+    <p>On an iPhone: open the link in Safari, tap the Share button, then Add to Home Screen.</p>
+    <p>On a computer: open the link and bookmark it.</p>`;
+}
+
+function bindSyncSection() {
+  const btn = app.querySelector('[data-copy-link]');
+  if (!btn) return;
+  const box = app.querySelector('.link-box');
+  const said = app.querySelector('.copied');
+  box.addEventListener('focus', () => box.select());
+  btn.addEventListener('click', async () => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(box.value); ok = true; } catch {}
+    if (!ok) { box.focus(); box.select(); try { ok = document.execCommand('copy'); } catch {} }
+    said.textContent = ok ? 'Copied. You can paste it into a message or an email.' : 'The link is selected above. Copy it from there.';
+  });
+}
+
 function renderSettings() {
   const st = getState();
   app.innerHTML = `<main class="page">${backLink()}
@@ -992,7 +1118,7 @@ function renderSettings() {
       <button class="btn" data-fs="1" aria-label="Larger text">A+</button></div>
     <p>The quick brown fox: <span lang="la">arma virumque cano</span>.</p>
     <h2>Saving</h2>
-    <p>${syncEnabled() ? 'Your progress is kept in step between your phone and computer.' : 'Your progress is saved on this device.'}</p>
+    ${syncSection()}
     <h2>Start over</h2>
     <p class="quiet">Clears scenes and laurels. Your disputes and notes are kept.</p>
     <button class="btn quiet-btn" data-reset>Clear my progress</button>
@@ -1002,6 +1128,7 @@ function renderSettings() {
     update((s) => { s.textSize = Math.max(20, Math.min(28, s.textSize + Number(b.dataset.fs))); });
     applyTextSize(); renderSettings();
   }));
+  bindSyncSection();
   app.querySelector('[data-reset]').addEventListener('click', () => { app.querySelector('.confirm').hidden = false; });
   app.querySelector('[data-reset-no]').addEventListener('click', () => { app.querySelector('.confirm').hidden = true; });
   app.querySelector('[data-reset-yes]').addEventListener('click', () => { resetProgress(); renderSettings(); });
