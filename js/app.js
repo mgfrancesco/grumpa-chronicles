@@ -292,6 +292,7 @@ async function renderCampaign(id) {
 }
 
 function bindRecord() {
+  bindQuotes();
   app.querySelectorAll('[data-about]').forEach((btn) => btn.addEventListener('click', () => {
     const sc = SCENES[btn.closest('[data-scene]')?.dataset.scene] || Object.values(SCENES).find((x) => findBlock(x, btn.dataset.about));
     openAbout(sc, findBlock(sc, btn.dataset.about));
@@ -404,14 +405,20 @@ const inRange = (w, v) => (w.min == null || v >= w.min) && (w.max == null || v <
 function ledgerEnding(lg, sid) {
   const E = lg.c.ledger.ending;
   if (!E) return '';
-  const his = track(lg, 'his', { scene: sid, at: 'end' });
+  const stop = { scene: sid, at: 'end' };
+  const his = track(lg, 'his', stop);
+  const fought = track(lg, 'fought', stop);
   const sc = { id: sid };
   const lines = lg.c.ledger.standings.map((s) => {
     const v = his.values[s.id];
+    const f = fought.values[s.id];
     const l = E.lines.find((x) => x.standing === s.id && inRange(x, v));
-    return l ? `<p class="lg-end-name"><span class="lg-name">${esc(s.title)}</span>: ${esc(s.words[v])}.</p>${renderBlock(sc, l.block)}` : '';
+    const where = v === f ? `${esc(s.words[v])}, as it was fought` : `${esc(s.words[v])}; as it was fought, ${esc(s.words[f])}`;
+    return l ? `<p class="lg-end-name"><span class="lg-name">${esc(s.title)}</span>: ${where}.</p>${renderBlock(sc, l.block)}` : '';
   }).join('');
-  const verdict = E.verdicts.find((x) => x.when.every((w) => inRange(w, his.values[w.standing])));
+  // Close to history means every standing within one step of the war as it was fought.
+  const near = E.near && lg.c.ledger.standings.every((s) => Math.abs(his.values[s.id] - fought.values[s.id]) <= 1);
+  const verdict = near ? { block: E.near } : E.verdicts.find((x) => x.when.every((w) => inRange(w, his.values[w.standing])));
   return `<section class="ledger ending" data-scene="${sid}" aria-label="${esc(E.title)}">
     <h3 class="speaker">${esc(E.title)}</h3>
     ${E.opening.map((b) => renderBlock(sc, b)).join('')}
@@ -432,8 +439,10 @@ function ledgerStartPanel(lg, sc) {
     <h3 class="speaker">Where the war stands</h3>
     ${first ? '<p class="lg-intro">Three standings carry from scene to scene. Your counsel moves them in your war; what was done moves them in the war as it was fought.</p>' : ''}
     ${differ ? LG_KEY : ''}${ledgerRows(lg, his, fought, first, true)}
-    ${notes.slice(0, 2).map((b) => renderBlock(sc, b)).join('')}
-    ${notes.length > 2 ? lgFold(`lg-notes-${sc.id}`, 'How your war differs', notes.slice(2).map((b) => renderBlock(sc, b)).join('')) : ''}
+    ${notes.length > 1 ? `<div class="lg-notes-wide">${notes.slice(0, 2).map((b) => renderBlock(sc, b)).join('')}</div>
+      <div class="lg-notes-narrow">${lgFold(`lg-notes-phone-${sc.id}`, `How your war differs: ${notes.length} notes`, notes.map((b) => renderBlock(sc, b)).join(''))}</div>`
+      : notes.map((b) => renderBlock(sc, b)).join('')}
+    ${notes.length > 2 ? `<div class="lg-notes-wide">${lgFold(`lg-notes-${sc.id}`, 'How your war differs', notes.slice(2).map((b) => renderBlock(sc, b)).join(''))}</div>` : ''}
     ${lines ? lgFold(`lg-since-${sc.id}`, 'What moved since the last scene', lines) : ''}
     ${first ? lgFold('lg-how', 'How the standings work', '<p>Each standing has five steps. Your counsel moves it in your war, and what was done moves it in the war as it was fought. The scenes themselves are always played as they were fought; only the standings follow your counsel. Every move has its passage behind the †; a move that follows counsel not taken is marked Counterfactual.</p>') : ''}
   </section>`;
@@ -995,6 +1004,17 @@ function openFigure(img) {
   inlineSvgs(wrap);
 }
 
+// The English under a quotation opens in place, in a scene or on the campaign page.
+function bindQuotes() {
+  app.querySelectorAll('.q-btn').forEach((btn) => btn.addEventListener('click', () => {
+    const fig = btn.closest('figure');
+    const target = fig.querySelector(`[data-lang="${btn.dataset.q}"]`);
+    target.hidden = !target.hidden;
+    btn.classList.toggle('on', !target.hidden);
+    btn.setAttribute('aria-expanded', String(!target.hidden));
+  }));
+}
+
 function renderQuote(q) {
   return `<figure class="quote">
     <blockquote lang="${q.lang === 'grc' ? 'grc' : 'la'}">${esc(q.la)}</blockquote>
@@ -1053,7 +1073,7 @@ function findBlock(sc, id) {
     if (L.drift && L.drift.why && L.drift.why.id === id) return L.drift.why;
     if (L.ending) {
       const E = L.ending;
-      const b = walk([...E.opening, ...E.lines.map((x) => x.block), ...E.verdicts.map((x) => x.block)]); if (b) return b;
+      const b = walk([...E.opening, ...E.lines.map((x) => x.block), ...E.verdicts.map((x) => x.block), ...(E.near ? [E.near] : [])]); if (b) return b;
     }
   }
   for (const c of sc.cards || []) { const b = walk(c.blocks); if (b) return b; }
@@ -1062,13 +1082,7 @@ function findBlock(sc, id) {
 }
 
 function bindBlocks(sc) {
-  app.querySelectorAll('.q-btn').forEach((btn) => btn.addEventListener('click', () => {
-    const fig = btn.closest('figure');
-    const target = fig.querySelector(`[data-lang="${btn.dataset.q}"]`);
-    target.hidden = !target.hidden;
-    btn.classList.toggle('on', !target.hidden);
-    btn.setAttribute('aria-expanded', String(!target.hidden));
-  }));
+  bindQuotes();
   app.querySelectorAll('[data-about]').forEach((btn) => btn.addEventListener('click', () => openAbout(sc, findBlock(sc, btn.dataset.about))));
   app.querySelectorAll('.art img').forEach((img) => img.addEventListener('click', () => openFigure(img)));
   app.querySelectorAll('[data-stepped]').forEach((fig) => bindStepped(fig));

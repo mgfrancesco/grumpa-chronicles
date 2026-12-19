@@ -69,6 +69,9 @@ for w in idx['wings']:
             if E:
                 if not E.get('title') or not E.get('opening'): problems.append(f"campaign {c['id']}: ledger ending needs a title and opening blocks")
                 for b in E.get('opening', []): lcheck(b, 'ending opening')
+                if E.get('near'):
+                    lcheck(E['near'], 'ending near')
+                    if E['near'].get('confidence') != 'counterfactual': problems.append(f"ending near {E['near'].get('id')} must be counterfactual")
                 rng = lambda w, v: (w.get('min') is None or v >= w['min']) and (w.get('max') is None or v <= w['max'])
                 for x in E.get('lines', []):
                     if x.get('standing') not in sids: problems.append(f"campaign {c['id']}: ending line names unknown standing {x.get('standing')}")
