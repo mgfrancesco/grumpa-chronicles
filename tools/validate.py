@@ -50,6 +50,8 @@ for w in idx['wings']:
                 lids.add(b['id'])
                 if b.get('confidence') not in CONF: problems.append(f"ledger {b['id']} bad confidence")
                 if b.get('confidence') != 'counterfactual' and not b.get('cites'): problems.append(f"ledger {b['id']} no cites")
+                q = b.get('quote')
+                if q and (not all(q.get(k) for k in ('la', 'en', 'en_src', 'cite')) or q.get('en_src') not in ('Roberts 1912', 'ours')): problems.append(f"ledger {b['id']} incomplete quote, or en_src not 'Roberts 1912' or 'ours'")
             if L.get('through') not in playable: problems.append(f"campaign {c['id']}: ledger.through {L.get('through')} is not a playable scene")
             sids = [x.get('id') for x in L.get('standings', [])]
             if not sids or len(set(sids)) != len(sids): problems.append(f"campaign {c['id']}: ledger needs standings with unique ids")
@@ -63,6 +65,31 @@ for w in idx['wings']:
                 if dr.get('standing') not in sids or dr.get('toward') not in range(5): problems.append(f"campaign {c['id']}: ledger drift needs a known standing and toward 0 to 4")
                 lcheck(dr.get('why'), 'drift')
             if not L.get('sources'): problems.append(f"campaign {c['id']}: ledger has no sources")
+            E = L.get('ending')
+            if E:
+                if not E.get('title') or not E.get('opening'): problems.append(f"campaign {c['id']}: ledger ending needs a title and opening blocks")
+                for b in E.get('opening', []): lcheck(b, 'ending opening')
+                rng = lambda w, v: (w.get('min') is None or v >= w['min']) and (w.get('max') is None or v <= w['max'])
+                for x in E.get('lines', []):
+                    if x.get('standing') not in sids: problems.append(f"campaign {c['id']}: ending line names unknown standing {x.get('standing')}")
+                    lcheck(x.get('block'), 'ending line')
+                    if (x.get('block') or {}).get('confidence') != 'counterfactual': problems.append(f"ending line {(x.get('block') or {}).get('id')} must be counterfactual")
+                for sid_ in sids:
+                    for v in range(5):
+                        n = sum(1 for x in E.get('lines', []) if x.get('standing') == sid_ and rng(x, v))
+                        if n != 1: problems.append(f"campaign {c['id']}: ending has {n} lines for {sid_} at {v}, needs exactly one")
+                named = sorted({w.get('standing') for x in E.get('verdicts', []) for w in x.get('when', [])})
+                for x in E.get('verdicts', []):
+                    if not x.get('when'): problems.append(f"campaign {c['id']}: ending verdict needs a when list")
+                    for w in x.get('when', []):
+                        if w.get('standing') not in sids or ('min' not in w and 'max' not in w): problems.append(f"campaign {c['id']}: ending verdict has a bad condition {w}")
+                    lcheck(x.get('block'), 'ending verdict')
+                    if (x.get('block') or {}).get('confidence') != 'counterfactual': problems.append(f"ending verdict {(x.get('block') or {}).get('id')} must be counterfactual")
+                import itertools
+                for combo in itertools.product(range(5), repeat=len(named)):
+                    vals = dict(zip(named, combo))
+                    n = sum(1 for x in E.get('verdicts', []) if all(rng(w, vals.get(w.get('standing'), 0)) for w in x.get('when', [])))
+                    if n != 1: problems.append(f"campaign {c['id']}: ending has {n} verdicts for {vals}, needs exactly one"); break
         in_ledger = set(ledger_scene_ids(c)) if L else set()
         for s in c['scenes']:
             if s.get('site') and not s['site'].get('pleiades'): problems.append(f"{s['id']}: site without Pleiades id")
