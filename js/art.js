@@ -1,5 +1,5 @@
 // Grumpa portrait, matured from his Lucia's-game avatar: white hair parted to the side,
-// round dark-framed glasses, hook nose, fair skin, a squarer and blockier build.
+// round dark-framed glasses, hook nose, fair skin, a squarer, barrel-chested build with a thick neck.
 // Outfits change with the era so his dress can teach.
 
 const SKIN = '#f3d3bd';
@@ -8,26 +8,30 @@ const HAIR = '#f7f5f0';
 const HAIR_LINE = '#cfcac0';
 const FRAME = '#2b2a2e';
 
+// One torso for every outfit: broad, square shoulders and slightly bowed sides,
+// so he reads as solid and barrel-chested rather than round.
+const TORSO = (dip) => `M14 236 Q10 204 16 172 Q20 150 60 146 L100 ${dip} L140 146 Q180 150 184 172 Q190 204 186 236 Z`;
+
 const OUTFITS = {
   study: (w) => `
-    <path d="M20 236 L24 176 Q26 158 66 152 L100 166 L134 152 Q174 158 176 176 L180 236 Z" fill="#30476b"/>
-    <path d="M78 156 L100 186 L122 156 L114 152 L100 170 L86 152 Z" fill="#eef0f2"/>
-    <path d="M86 152 L100 170 L114 152" fill="none" stroke="#c9ced6" stroke-width="2"/>
-    <path d="M52 200 Q58 218 56 236 M148 200 Q142 218 144 236" stroke="#253a59" stroke-width="3" fill="none"/>`,
+    <path d="${TORSO(166)}" fill="#30476b"/>
+    <path d="M74 150 L100 188 L126 150 L118 146 L100 170 L82 146 Z" fill="#eef0f2"/>
+    <path d="M82 146 L100 170 L118 146" fill="none" stroke="#c9ced6" stroke-width="2"/>
+    <path d="M48 200 Q54 218 52 236 M152 200 Q146 218 148 236" stroke="#253a59" stroke-width="3" fill="none"/>`,
   'samnite-elder': (w) => `
-    <path d="M20 236 L24 178 Q26 158 66 152 L100 160 L134 152 Q174 158 176 178 L180 236 Z" fill="#ebe3d0"/>
-    <path d="M84 156 Q100 170 116 156" fill="none" stroke="#c9bfa6" stroke-width="2.5"/>
-    <path d="M30 236 L38 180 Q46 160 72 155 Q60 190 78 236 Z" fill="#8a3b26"/>
-    <path d="M70 155 Q110 168 150 166 Q160 172 164 182 Q120 190 76 172 Z" fill="#8a3b26"/>
-    <circle cx="150" cy="170" r="7" fill="#b98a3e" stroke="#7a5a22" stroke-width="2"/>
-    <path d="M144 170 h12" stroke="#7a5a22" stroke-width="2"/>`,
+    <path d="${TORSO(160)}" fill="#ebe3d0"/>
+    <path d="M80 152 Q100 168 120 152" fill="none" stroke="#c9bfa6" stroke-width="2.5"/>
+    <path d="M24 236 L32 180 Q40 156 68 150 Q56 190 74 236 Z" fill="#8a3b26"/>
+    <path d="M66 150 Q110 164 152 162 Q164 168 168 180 Q120 190 72 170 Z" fill="#8a3b26"/>
+    <circle cx="152" cy="167" r="7" fill="#b98a3e" stroke="#7a5a22" stroke-width="2"/>
+    <path d="M146 167 h12" stroke="#7a5a22" stroke-width="2"/>`,
   senator: (w) => `
-    <path d="M20 236 L24 178 Q26 158 66 152 L100 160 L134 152 Q174 158 176 178 L180 236 Z" fill="#f4f1ea"/>
-    <rect x="76" y="160" width="10" height="76" fill="#6b2142"/>
-    <rect x="114" y="160" width="10" height="76" fill="#6b2142"/>
+    <path d="${TORSO(160)}" fill="#f4f1ea"/>
+    <rect x="72" y="156" width="11" height="80" fill="#6b2142"/>
+    <rect x="117" y="156" width="11" height="80" fill="#6b2142"/>
     <g transform="translate(200 0) scale(-1 1)">
-      <path d="M30 236 L36 184 Q44 160 70 155 Q96 176 132 236 Z" fill="#fbf9f4" stroke="#ddd6c8" stroke-width="2"/>
-      <path d="M52 196 Q80 206 104 232 M44 214 Q64 220 80 236" stroke="#ddd6c8" stroke-width="2" fill="none"/>
+      <path d="M22 236 L28 182 Q36 156 66 150 Q94 174 132 236 Z" fill="#fbf9f4" stroke="#ddd6c8" stroke-width="2"/>
+      <path d="M46 196 Q76 206 102 232 M36 214 Q58 220 76 236" stroke="#ddd6c8" stroke-width="2" fill="none"/>
     </g>`
 };
 
@@ -35,7 +39,7 @@ export function grumpa(outfit = 'study', { size = 200, label = 'Grumpa' } = {}) 
   const body = (OUTFITS[outfit] || OUTFITS.study)();
   return `<svg class="grumpa" viewBox="0 0 200 240" width="${size}" height="${size * 1.2}" role="img" aria-label="${label}">
   ${body}
-  <rect x="86" y="128" width="28" height="30" fill="${SKIN_SHADE}"/>
+  <rect x="81" y="124" width="38" height="34" fill="${SKIN_SHADE}"/>
   <rect x="58" y="34" width="84" height="104" rx="26" fill="${SKIN}"/>
   <path d="M58 100 Q60 132 92 138 L108 138 Q140 132 142 100 L142 112 Q138 140 100 142 Q62 140 58 112 Z" fill="${SKIN_SHADE}" opacity=".55"/>
   <rect x="50" y="78" width="12" height="26" rx="6" fill="${SKIN_SHADE}"/>
