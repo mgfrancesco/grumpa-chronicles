@@ -630,7 +630,11 @@ async function renderScene(id) {
     update((s) => {
       s.reasons = s.reasons || {};
       const r = (s.reasons[id] = s.reasons[id] || {});
-      if (text) r[dec] = { opt, text, at: new Date().toISOString() }; else delete r[dec];
+      // Scene title, question and counsel go with the text so the sheet's Notes tab can show them plainly.
+      const d = sc.steps.find((x) => x.id === dec);
+      const o = d && d.options.find((x) => x.id === opt);
+      if (text) r[dec] = { opt, text, at: new Date().toISOString(), scene: sc.title, q: d ? d.prompt : '', a: o ? o.label : '' };
+      else delete r[dec];
     });
     renderScene(id).then(() => document.getElementById(`step-${dec}`)?.scrollIntoView({ block: 'start' }));
   }));

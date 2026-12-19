@@ -10,7 +10,17 @@ The game works without any of this; progress then stays on each device and dispu
 4. Deploy → New deployment → type: Web app. Execute as: Me. Who has access: Anyone. Deploy, authorize, and copy the web app URL (ends in `/exec`).
 5. Put that URL in `js/config.js` as `endpoint`, commit and push (or ask Claude to).
 
-The sheet will grow two tabs on first use: `Disputes` (one row per dispute or "new to me" mark) and `Saves` (his progress).
+The sheet will grow three tabs on first use: `Disputes` (one row per dispute or "new to me" mark), `Saves` (his progress) and `Notes` (his Notebook notes and the reasoning he adds to his counsel, one row each, rebuilt from his save every time it syncs, so an edit replaces the old row).
+
+### Updating the script later
+
+When `tools/apps-script/Code.gs` changes, the web app has to be updated in place so its URL stays the same:
+
+1. Open the sheet, then Extensions → Apps Script.
+2. Select everything in `Code.gs`, delete it, paste in the new `tools/apps-script/Code.gs`, and save.
+3. Deploy → Manage deployments. Pick the existing web app, click the pencil (Edit), set Version to "New version", and click Deploy.
+
+Do not use "New deployment": that makes a new URL, and the game would keep sending to the old one.
 
 ## 2. Grumpa's devices (once per device)
 
