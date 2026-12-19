@@ -13,6 +13,10 @@ const fresh = () => ({
   reasons: {},    // sceneId -> { decisionId: { opt, text, at } }, his reasoning for that counsel; never sent to the disputes sheet
   desk: {},       // puzzleId -> { choice, at }, his answers at the Source Desk
   welcomeSeen: false, // the first-visit "New here?" line on home has been dismissed or How to play opened
+  introSeen: false,   // the short "How this game works" page before the first ledger scene has been read
+  introAgain: false,  // Settings asked for the intro again, even though that scene is under way
+  tipsSeen: {},       // tipId -> true: first-time tips closed, used or read past; kept with the save so they sync
+  tipsOff: false,     // Settings: no first-time tips and no intro
   marks: {},      // ref -> 'knew' | 'new'
   disputes: [],   // { id, sceneId, ref, excerpt, note, at, sent }
   notes: [],      // { id, text, at }
@@ -54,7 +58,8 @@ export function save() {
 export function update(fn) { fn(state); save(); }
 
 export function resetProgress() {
-  const keep = { textSize: state.textSize, disputes: state.disputes, notes: state.notes, welcomeSeen: state.welcomeSeen };
+  const keep = { textSize: state.textSize, disputes: state.disputes, notes: state.notes, welcomeSeen: state.welcomeSeen,
+    introSeen: state.introSeen, introAgain: state.introAgain, tipsSeen: state.tipsSeen, tipsOff: state.tipsOff };
   state = { ...fresh(), ...keep };
   save();
 }

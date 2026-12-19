@@ -107,6 +107,43 @@ const NAV = () => `<nav class="study-nav">
       <a class="btn" href="#/settings">Settings</a>
     </nav>`;
 
+// ---------- first-time tips ----------
+
+// Each tip shows once, the first time its part of the game appears. It closes on "Got it", when he uses the
+// thing it explains, or when he reads past it (Continue). Seen tips live in the save, so they sync.
+const TIPS = {
+  standings: 'The filled square marks where each standing is now. They move after each decision.',
+  dagger: "Tap † for the passage's source and how firm it is. You can dispute it there.",
+  decision: 'Choose the counsel you would give. One choice is what was actually done.',
+  fought: 'Here the standings move as they did in the war as it was fought.',
+  marks: 'Filled marks your war; outlined marks the war as it was fought.',
+  note: 'Notes like this say how your war now differs. The scene is still played as it was fought.',
+  ending: "Your war's ending, from where your standings finished. The judgement is ours; no source tests it."
+};
+const TIP_MAX = 2;            // no screen shows more than two
+let tipsShown = [];           // tips in the page now being drawn; reset by each page that can carry them
+
+function tip(id) {
+  const st = getState();
+  if (st.tipsOff || (st.tipsSeen || {})[id] || tipsShown.includes(id) || tipsShown.length >= TIP_MAX) return '';
+  tipsShown.push(id);
+  return `<div class="tip" data-tip="${id}" role="note"><p><span class="tip-label">Tip ·</span> ${esc(TIPS[id])}</p>
+    <button class="btn tip-ok" data-tip-ok="${id}">Got it</button></div>`;
+}
+
+function seeTips(ids) {
+  const fresh = ids.filter((id) => !(getState().tipsSeen || {})[id]);
+  if (fresh.length) update((s) => { s.tipsSeen = s.tipsSeen || {}; for (const id of fresh) s.tipsSeen[id] = true; });
+}
+
+function bindTips() {
+  app.querySelectorAll('[data-tip-ok]').forEach((b) => b.addEventListener('click', () => {
+    seeTips([b.dataset.tipOk]);
+    tipsShown = tipsShown.filter((x) => x !== b.dataset.tipOk);
+    b.closest('.tip').remove();
+  }));
+}
+
 function renderHome() {
   const st = getState();
   const current = resumePoint(st);
@@ -157,6 +194,7 @@ function renderHome() {
 const HELP = [
   'Each volume on the shelf is an era. Inside are campaigns, and each campaign is a run of scenes in order.',
   'A scene sets out a dated situation as the people in it saw it. At each decision you give your counsel: a choice of courses, one of them what was actually done. Then you see what follows from your choice, then what happened. If you chose differently from history, the consequence is marked Counterfactual; no source tests it.',
+  'In the Samnite campaign three standings, Rome\'s anger, strength in the field and Italy, carry from scene to scene. Your counsel moves them in your war; what was done moves them in the war as it was fought. Where the two part, a note at the start of the next scene says how, and after Sentinum the campaign gives your war\'s ending. The scenes themselves are always played as they were fought.',
   'Tap the † at the end of any passage to see its sources and how firm it is: Attested, Scholarly inference, Reconstructed, or Counterfactual. From there you can mark it Knew it or New to me, or dispute it. Disputes are saved in your Notebook and sent to the server. Each one is checked against the sources, and the game is corrected where you are right.',
   'A finished scene earns a laurel, and its cards go to your Codex. Cards are graded Canon, Specialist or Frontier, from the familiar narrative sources to recent excavation and current debate.',
   'Each campaign page keeps your counsel beside what happened, decision by decision.',
@@ -271,6 +309,7 @@ async function renderCampaign(id) {
   })();
   const allDone = playable.length && !nextUp;
   const lg = await ledgerFor(c.id);
+  tipsShown = [];
   app.innerHTML = `
   <main class="page campaign-page">
     ${volumeHref(w) === `#/campaign/${c.id}` ? backLink() : backLink(`#/wing/${w.id}`, w.title)}
@@ -289,6 +328,7 @@ async function renderCampaign(id) {
     ${record.length ? record.join('') : '<p class="quiet">Your answers will be kept here, scene by scene, beside what the sources say was done.</p>'}
   </main>`;
   bindRecord();
+  bindTips();
 }
 
 function bindRecord() {
@@ -420,14 +460,14 @@ function ledgerEnding(lg, sid) {
   const near = E.near && lg.c.ledger.standings.every((s) => Math.abs(his.values[s.id] - fought.values[s.id]) <= 1);
   const verdict = near ? { block: E.near } : E.verdicts.find((x) => x.when.every((w) => inRange(w, his.values[w.standing])));
   return `<section class="ledger ending" data-scene="${sid}" aria-label="${esc(E.title)}">
-    <h3 class="speaker">${esc(E.title)}</h3>
+    <h3 class="speaker">${esc(E.title)}</h3>${tip('ending')}
     ${E.opening.map((b) => renderBlock(sc, b)).join('')}
     ${lines}
     ${verdict ? `<p class="eyebrow">Our judgement</p>${renderBlock(sc, verdict.block)}` : ''}</section>`;
 }
 
 // At the start of a scene: where both wars stand, kept short so the story starts on the first screen.
-function ledgerStartPanel(lg, sc) {
+function ledgerStartPanel(lg, sc, tips = false) {
   const stop = { scene: sc.id, at: 'start' };
   const his = track(lg, 'his', stop);
   const fought = track(lg, 'fought', stop);
@@ -438,7 +478,8 @@ function ledgerStartPanel(lg, sc) {
   return `<section class="ledger start" data-scene="${sc.id}" aria-label="Where the war stands">
     <h3 class="speaker">Where the war stands</h3>
     ${first ? '<p class="lg-intro">Three standings carry from scene to scene. Your counsel moves them in your war; what was done moves them in the war as it was fought.</p>' : ''}
-    ${differ ? LG_KEY : ''}${ledgerRows(lg, his, fought, first, true)}
+    ${differ ? LG_KEY + (tips ? tip('marks') : '') : ''}${ledgerRows(lg, his, fought, first, true)}${tips ? tip('standings') : ''}
+    ${notes.length && tips ? tip('note') : ''}
     ${notes.length > 1 ? `<div class="lg-notes-wide">${notes.slice(0, 2).map((b) => renderBlock(sc, b)).join('')}</div>
       <div class="lg-notes-narrow">${lgFold(`lg-notes-phone-${sc.id}`, `How your war differs: ${notes.length} notes`, notes.map((b) => renderBlock(sc, b)).join(''))}</div>`
       : notes.map((b) => renderBlock(sc, b)).join('')}
@@ -504,11 +545,13 @@ function ledgerEndPanel(lg, sc) {
 function ledgerCampaignPanel(lg, st) {
   const ids = ledgerScenes(lg.c);
   const done = ids.filter((id) => st.laurels.includes(id));
-  const at = done.length ? { scene: done[done.length - 1], at: 'end' } : { scene: ids[0], at: 'start' };
-  const title = done.length ? `after ${lg.scenes[at.scene].title}` : 'at the start';
+  // Nothing to show until a scene has moved the standings: before that the panel only repeats the start.
+  if (!done.length) return '';
+  const at = { scene: done[done.length - 1], at: 'end' };
+  const title = `after ${lg.scenes[at.scene].title}`;
   return `<section class="ledger" data-scene="${ids[0]}" aria-label="Where the war stands">
     <h2>Where the war stands ${esc(title)}</h2>
-    ${LG_KEY}${ledgerRows(lg, track(lg, 'his', at), track(lg, 'fought', at), !done.length)}
+    ${LG_KEY}${ledgerRows(lg, track(lg, 'his', at), track(lg, 'fought', at))}
     <p class="quiet">Worked out from your counsel below. A decision you have not answered counts as what was done.</p></section>
     ${done.includes(ids[ids.length - 1]) ? ledgerEnding(lg, ids[ids.length - 1]) : ''}`;
 }
@@ -523,6 +566,8 @@ async function renderScene(id) {
   const prog = st.progress[id] || (st.progress[id] = { step: 0, choices: {}, done: false });
   const shown = sc.steps.slice(0, prog.step + 1);
   const lg = await ledgerFor(sc.campaign, id);
+  if (lg && showIntro(lg, sc, prog)) return renderIntro(sc, w);
+  tipsShown = [];
 
   app.innerHTML = `
   <main class="page scene">
@@ -535,15 +580,17 @@ async function renderScene(id) {
       </div>
     </header>
     ${sc.status !== 'checked' ? '<p class="draft-banner">Draft: not yet through the fact-check.</p>' : ''}
-    ${lg ? ledgerStartPanel(lg, sc) : ''}
+    ${lg ? ledgerStartPanel(lg, sc, prog.step === 0) : ''}
     <div class="steps">${shown.map((s) => renderStep(sc, s, prog, lg)).join('')}</div>
     <div class="scene-foot">${sceneFooter(sc, prog, lg && prog.done ? ledgerEndPanel(lg, sc) : '')}</div>
   </main>`;
 
   bindBlocks(sc);
+  bindTips();
   app.querySelectorAll('[data-choose]').forEach((b) => b.addEventListener('click', () => {
     const [dec, opt] = b.dataset.choose.split(':');
     update((s) => {
+      (s.tipsSeen = s.tipsSeen || {}).decision = true;
       s.progress[id].choices[dec] = opt;
       s.progress[id].at = Date.now();
       s.counsel = s.counsel || {};
@@ -596,6 +643,7 @@ async function renderScene(id) {
   const next = app.querySelector('[data-next]');
   if (next) next.addEventListener('click', () => {
     const newStep = prog.step + 1;
+    seeTips(tipsShown);   // read past: the tips above stay closed
     update((s) => {
       s.progress[id].step = newStep;
       s.progress[id].at = Date.now();
@@ -611,6 +659,7 @@ async function renderScene(id) {
   });
   const fin = app.querySelector('[data-finish]');
   if (fin) fin.addEventListener('click', () => {
+    seeTips(tipsShown);
     update((s) => { s.progress[id].done = true; s.progress[id].at = Date.now(); if (!s.laurels.includes(id)) s.laurels.push(id); });
     renderScene(id);
   });
@@ -637,6 +686,37 @@ async function renderScene(id) {
   app.querySelectorAll('details.card-fold').forEach((d) => d.addEventListener('toggle', () => {
     if (d.open) OPEN_CARDS.add(d.dataset.card); else OPEN_CARDS.delete(d.dataset.card);
   }));
+}
+
+// Before the first scene that carries the standings: one short page on how the game works, shown once in all.
+// Someone already partway through that scene is not stopped by it, unless Settings asked for it again.
+function showIntro(lg, sc, prog) {
+  const st = getState();
+  if (st.tipsOff || st.introSeen || ledgerScenes(lg.c)[0] !== sc.id) return false;
+  const started = prog.done || prog.step > 0 || Object.keys(prog.choices).length > 0;
+  return !started || st.introAgain;
+}
+
+const INTRO = [
+  'Each scene puts you in a dated moment of the war, as one of the people who gave counsel. At each decision you choose what to advise.',
+  'One choice is always what was actually done. Whatever you choose, the scene goes on as it was fought.',
+  'Three standings, Rome\'s anger, strength in the field and Italy, follow two wars: yours, moved by your counsel, and the war as it was fought. After Sentinum you see where yours would have ended.',
+  'Tap † after any passage for its source and how firm it is. You can dispute anything there.'
+];
+
+function renderIntro(sc, w) {
+  app.innerHTML = `<main class="page intro">
+    ${campaignBack(sc, w)}
+    <p class="eyebrow">${esc(sc.title)} · before you begin</p>
+    <h1>How this game works</h1>
+    ${INTRO.map((p) => `<p>${esc(p)}</p>`).join('')}
+    <button class="btn primary" data-intro-begin>Begin the scene</button>
+    <p><a class="help-link" href="#/help">Read How to play in full</a></p>
+  </main>`;
+  app.querySelector('[data-intro-begin]').addEventListener('click', () => {
+    update((s) => { s.introSeen = true; s.introAgain = false; });
+    renderScene(sc.id).then(() => window.scrollTo(0, 0));
+  });
 }
 
 function campaignBack(sc, w) {
@@ -803,8 +883,10 @@ function renderCouncil(sc, s, chosen) {
 function renderStep(sc, s, prog, lg = null) {
   if (s.kind === 'brief') {
     const letters = letterBlocks(sc);
+    // Only while the scene is at its start; someone resuming further down is not sent back up to it.
+    const opening = sc.steps[0] === s && prog.step === 0;
     return `<section class="step brief" id="step-${s.id}">
-      <h3 class="speaker">${esc(s.speaker)}</h3>${s.blocks.map((b) => letters.has(b.id) ? `<div class="letter-sheet">${renderBlock(sc, b)}</div>` : renderBlock(sc, b)).join('')}</section>`;
+      <h3 class="speaker">${esc(s.speaker)}</h3>${s.blocks.map((b, i) => (letters.has(b.id) ? `<div class="letter-sheet">${renderBlock(sc, b)}</div>` : renderBlock(sc, b)) + (opening && i === 0 ? tip('dagger') : '')).join('')}</section>`;
   }
   if (s.kind === 'reveal') {
     // The standings as it was fought come after what happened, so they give nothing away early.
@@ -814,7 +896,7 @@ function renderStep(sc, s, prog, lg = null) {
     const first = d && !sc.steps.slice(sc.steps.indexOf(d) + 1, i).some((x) => x.kind === 'reveal');
     const fought = lg && first && prog.choices[d.id] ? ledgerFought(lg, sc, d, prog.choices[d.id]) : '';
     return `<section class="step reveal" id="step-${s.id}">
-      <h3 class="speaker">${esc(s.title)}</h3>${s.blocks.map((b) => renderBlock(sc, b)).join('')}${fought}</section>`;
+      <h3 class="speaker">${esc(s.title)}</h3>${s.blocks.map((b) => renderBlock(sc, b)).join('')}${fought ? tip('fought') + fought : ''}</section>`;
   }
   if (s.kind === 'cards') return `<section class="step cards" id="step-${s.id}">
       <h3 class="speaker">${esc(s.title)}</h3>
@@ -839,7 +921,7 @@ function renderStep(sc, s, prog, lg = null) {
     const stage = s.stage || 'default';
     const council = stage === 'council' ? renderCouncil(sc, s, chosen) : '';
     if (!chosen) return `<section class="step decision stage-${stage}" id="step-${s.id}">
-        ${count}${lg ? ledgerNow(lg, sc, s) : ''}<h3 class="prompt">${esc(s.prompt)}</h3>
+        ${count}${lg ? ledgerNow(lg, sc, s) : ''}<h3 class="prompt">${esc(s.prompt)}</h3>${tip('decision')}
         ${mapHtml}${council}
         ${stage === 'letter' ? '<p class="eyebrow options-head">Your reply</p>' : ''}
         ${s.options.map((op) => `<button class="option" data-choose="${s.id}:${op.id}" ${op.place ? `data-at="${op.place}"` : ''}>${esc(op.label)}</button>`).join('')}
@@ -1094,6 +1176,7 @@ function bindBlocks(sc) {
 
 function openAbout(sc, b) {
   if (!b) return;
+  seeTips(['dagger']);
   const st = getState();
   const sources = { ...((findCampaign(sc.campaign).c || {}).ledger?.sources || {}), ...(sc.sources || {}) };
   const srcLinks = (b.cites || []).map((c) => {
@@ -1362,6 +1445,11 @@ function renderSettings() {
     <p>The quick brown fox: <span lang="la">arma virumque cano</span>.</p>
     <h2>Saving</h2>
     ${syncSection()}
+    <h2>Tips</h2>
+    <label class="check"><input type="checkbox" data-tips ${st.tipsOff ? '' : 'checked'}> Show first-time tips</label>
+    <p class="quiet">Each tip shows once, the first time its part of the game appears. Tips you close are kept with your progress, on your phone and computer alike.</p>
+    <button class="btn primary" data-tips-again>Show the intro and tips again</button>
+    <p class="tips-said quiet" aria-live="polite"></p>
     <h2>Start over</h2>
     <p class="quiet">Clears scenes and laurels. Your disputes and notes are kept.</p>
     <button class="btn quiet-btn" data-reset>Clear my progress</button>
@@ -1372,6 +1460,14 @@ function renderSettings() {
     applyTextSize(); renderSettings();
   }));
   bindSyncSection();
+  app.querySelector('[data-tips]').addEventListener('change', (e) => {
+    update((s) => { s.tipsOff = !e.target.checked; });
+  });
+  app.querySelector('[data-tips-again]').addEventListener('click', () => {
+    update((s) => { s.tipsSeen = {}; s.tipsOff = false; s.introSeen = false; s.introAgain = true; });
+    app.querySelector('[data-tips]').checked = true;
+    app.querySelector('.tips-said').textContent = 'The intro shows the next time you open the Caudine Forks, and each tip the next time its part of the game appears.';
+  });
   app.querySelector('[data-reset]').addEventListener('click', () => { app.querySelector('.confirm').hidden = false; });
   app.querySelector('[data-reset-no]').addEventListener('click', () => { app.querySelector('.confirm').hidden = true; });
   app.querySelector('[data-reset-yes]').addEventListener('click', () => { resetProgress(); renderSettings(); });
