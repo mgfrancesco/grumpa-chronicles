@@ -10,7 +10,7 @@ const fresh = () => ({
   laurels: [],    // sceneIds completed
   cards: {},      // cardId -> { at }
   counsel: {},    // sceneId -> { decisionId: optionId }, the latest counsel, kept across replays
-  reasons: {},    // sceneId -> { decisionId: { opt, text, at } }, his reasoning for that counsel; never sent to the disputes sheet
+  reasons: {},    // sceneId -> { decisionId: { opt, text, at, scene, q, a } }, his reasoning for that counsel; listed in the sheet's Notes tab
   desk: {},       // puzzleId -> { choice, at }, his answers at the Source Desk
   welcomeSeen: false, // the first-visit "New here?" line on home has been dismissed or How to play opened
   introSeen: false,   // the short "How this game works" page before the first ledger scene has been read
@@ -19,7 +19,7 @@ const fresh = () => ({
   tipsOff: false,     // Settings: no first-time tips and no intro
   marks: {},      // ref -> 'knew' | 'new'
   disputes: [],   // { id, sceneId, ref, excerpt, note, at, sent }
-  notes: [],      // { id, text, at }
+  notes: [],      // { id, text, at }, his Notebook notes; listed in the sheet's Notes tab
   updatedAt: 0
 });
 

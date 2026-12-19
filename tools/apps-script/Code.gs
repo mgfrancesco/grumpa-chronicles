@@ -1,5 +1,6 @@
 /**
- * Grumpa's Chronicle — dispute inbox and save sync.
+ * Grumpa's Chronicle — dispute inbox, save sync, and a readable list of his
+ * Notebook notes and reasoning (the Notes tab, rebuilt on every sync).
  *
  * Paste into Extensions > Apps Script of a Google Sheet you own, set the script
  * property KEYS to Grumpa's personal key, and deploy as a web app (see docs/setup.md).
@@ -48,6 +49,7 @@ function doPost(e) {
       } else {
         sheet.appendRow([key, new Date(), JSON.stringify(incoming)]);
       }
+      rebuildNotes_();
     } finally {
       lock.releaseLock();
     }
@@ -65,6 +67,48 @@ function allowed_(key) {
 
 function feedback_() {
   return sheet_('Disputes', ['When', 'Kind', 'Scene', 'Passage id', 'Passage', 'Grumpa\'s note', 'Mark', 'Dispute id']);
+}
+
+function notes_() {
+  return sheet_('Notes', ['When', 'Kind', 'Scene', 'Question', 'His counsel', 'What he wrote']);
+}
+
+// The Notes tab is rebuilt from the saves on every sync, so an edited note or
+// reasoning replaces its old row and a cleared one disappears.
+function rebuildNotes_() {
+  var saves = saves_();
+  var last = saves.getLastRow();
+  var rows = [];
+  if (last >= 2) {
+    var raw = saves.getRange(2, 3, last - 1, 1).getValues();
+    for (var i = 0; i < raw.length; i++) {
+      var st;
+      try { st = raw[i][0] ? JSON.parse(raw[i][0]) : null; } catch (err) { st = null; }
+      if (!st) continue;
+      (st.notes || []).forEach(function (n) {
+        if (n && n.text) rows.push([when_(n.at), 'Notebook note', '', '', '', n.text]);
+      });
+      var reasons = st.reasons || {};
+      Object.keys(reasons).forEach(function (sceneId) {
+        var bySc = reasons[sceneId] || {};
+        Object.keys(bySc).forEach(function (decId) {
+          var r = bySc[decId];
+          if (r && r.text) {
+            rows.push([when_(r.at), 'Reasoning', r.scene || sceneId, r.q || decId, r.a || r.opt || '', r.text]);
+          }
+        });
+      });
+    }
+  }
+  rows.sort(function (a, b) { return (a[0] || 0) - (b[0] || 0); });
+  var sh = notes_();
+  if (sh.getLastRow() > 1) sh.getRange(2, 1, sh.getLastRow() - 1, 6).clearContent();
+  if (rows.length) sh.getRange(2, 1, rows.length, 6).setValues(rows);
+}
+
+function when_(iso) {
+  var d = iso ? new Date(iso) : null;
+  return d && !isNaN(d.getTime()) ? d : '';
 }
 
 function saves_() {
