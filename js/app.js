@@ -359,7 +359,9 @@ const LG_KEY = `<p class="lg-key" aria-hidden="true"><span class="lg-cell his"><
 function moveLine(lg, e, prefix = '', other = null) {
   const s = standing(lg, e.standing);
   const name = s.inline || s.title;
-  const step = (x) => (x.from === x.to ? `stays at ${s.words[x.to]}` : `moves from ${s.words[x.from]} to ${s.words[x.to]}`);
+  // A move that is already at the end of the scale says so, where "stays at" would read as no move at all.
+  const step = (x) => (x.from !== x.to ? `moves from ${s.words[x.from]} to ${s.words[x.to]}`
+    : x.by ? `can go no further than ${s.words[x.to]}` : `stays at ${s.words[x.to]}`);
   const what = other
     ? `${s.title} ${step(e)} in your war, and ${step(other)} as it was fought`
     : prefix ? `${prefix}, ${name} ${step(e)}` : `${s.title} ${step(e)}`;
@@ -770,7 +772,9 @@ function renderStep(sc, s, prog, lg = null) {
     // The standings as it was fought come after what happened, so they give nothing away early.
     const i = sc.steps.indexOf(s);
     const d = sc.steps.slice(0, i).reverse().find((x) => x.kind === 'decision');
-    const fought = lg && d && prog.choices[d.id] ? ledgerFought(lg, sc, d, prog.choices[d.id]) : '';
+    // Only the first reveal after a decision carries them; a second reveal (Sentinum's) would repeat them.
+    const first = d && !sc.steps.slice(sc.steps.indexOf(d) + 1, i).some((x) => x.kind === 'reveal');
+    const fought = lg && first && prog.choices[d.id] ? ledgerFought(lg, sc, d, prog.choices[d.id]) : '';
     return `<section class="step reveal" id="step-${s.id}">
       <h3 class="speaker">${esc(s.title)}</h3>${s.blocks.map((b) => renderBlock(sc, b)).join('')}${fought}</section>`;
   }
