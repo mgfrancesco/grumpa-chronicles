@@ -22,8 +22,8 @@ def check_when(c, when, where, upto):
     """A `when` names a decision in this or an earlier ledger scene, or a standing range."""
     L = c['ledger']; out = []
     if not isinstance(when, dict) or not (when.get('chose') or when.get('standing')): return [f"{where}: empty or malformed when"]
-    ch = when.get('chose')
-    if ch:
+    chs = when.get('chose')
+    for ch in (chs if isinstance(chs, list) else [chs] if chs else []):
         ids = ledger_scene_ids(c)
         if ch.get('scene') not in ids or (upto in ids and ids.index(ch['scene']) > ids.index(upto)): out.append(f"{where}: when.chose names {ch.get('scene')}, not this or an earlier ledger scene")
         else:

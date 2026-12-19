@@ -155,7 +155,7 @@ On a scene, `"ledger": { "events": […], "notes": […] }`:
 
 An event happens at the start of the scene, or after the decision named in `after`, on each track where its `when` holds (always, if there is none). Notes are blocks shown in the start panel where their `when` holds on his track; they describe his war, so they are `counterfactual`. At most two notes show in the panel; the rest go in a fold, "How your war differs". Notes keyed on a later scene's counsel come first, so the most recent way his war parted from the war as fought leads.
 
-`when` is `{ "chose": {"scene", "decision", "options"} }` (that decision went one of these ways on the track, in this or an earlier scene) or `{ "standing": "strength", "min": 3, "max": 4 }` (within that range), or both. A consequence block may carry `when` too: it is shown only where his war meets it, as it stood just before that decision, and must be `counterfactual`.
+`when` is `{ "chose": {"scene", "decision", "options"} }` (that decision went one of these ways on the track, in this or an earlier scene; `chose` may also be a list of such conditions, all of which must hold) or `{ "standing": "strength", "min": 3, "max": 4 }` (within that range), or both. A consequence block may carry `when` too: it is shown only where his war meets it, as it stood just before that decision, and must be `counterfactual`.
 
 The campaign ledger may end with `"ending"`, his war's ending, shown after the last ledger scene (its end panel, and the campaign page once that scene is done):
 
