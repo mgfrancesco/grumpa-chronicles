@@ -396,7 +396,7 @@ const lgFold = (key, title, body) => `<details class="card-fold lg-fold" data-ca
 // Notes keyed on a later scene's counsel come first: the most recent way his war parted from the war as fought.
 function noteOrder(lg, notes) {
   const ids = ledgerScenes(lg.c);
-  const at = (n) => (n.when && n.when.chose ? ids.indexOf(n.when.chose.scene) : -1);
+  const at = (n) => Math.max(-1, ...[].concat((n.when && n.when.chose) || []).map((ch) => ids.indexOf(ch.scene)));
   return notes.map((n, i) => [n, i]).sort((a, b) => at(b[0]) - at(a[0]) || a[1] - b[1]).map((x) => x[0]);
 }
 
@@ -413,7 +413,7 @@ function ledgerEnding(lg, sid) {
     const v = his.values[s.id];
     const f = fought.values[s.id];
     const l = E.lines.find((x) => x.standing === s.id && inRange(x, v));
-    const where = v === f ? `${esc(s.words[v])}, as it was fought` : `${esc(s.words[v])}; as it was fought, ${esc(s.words[f])}`;
+    const where = v === f ? `${esc(s.words[v])}, in your war and as it was fought` : `in your war ${esc(s.words[v])}; as it was fought, ${esc(s.words[f])}`;
     return l ? `<p class="lg-end-name"><span class="lg-name">${esc(s.title)}</span>: ${where}.</p>${renderBlock(sc, l.block)}` : '';
   }).join('');
   // Close to history means every standing within one step of the war as it was fought.

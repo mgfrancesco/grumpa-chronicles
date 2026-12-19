@@ -25,12 +25,14 @@ export function historyOf(d) {
 
 // Does a `when` condition hold for a track's state? All parts given must hold.
 //   {"chose": {"scene", "decision", "options": [...]}}  that decision went one of these ways on this track
+//   (or a list of such conditions, all of which must hold)
 //   {"standing": "strength", "min": 3, "max": 4}        the standing is within the range (0 to 4)
 export function meets(when, state) {
   if (!when) return true;
-  if (when.chose) {
-    const got = ((state.chosen[when.chose.scene] || {})[when.chose.decision]) || [];
-    if (!when.chose.options.some((o) => got.includes(o))) return false;
+  // chose may be one condition or a list of them, all of which must hold.
+  for (const ch of [].concat(when.chose || [])) {
+    const got = ((state.chosen[ch.scene] || {})[ch.decision]) || [];
+    if (!ch.options.some((o) => got.includes(o))) return false;
   }
   if (when.standing) {
     const v = state.values[when.standing];
