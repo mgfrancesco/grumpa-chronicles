@@ -252,7 +252,7 @@
                   "max": 1,
                   "block": {
                     "id": "end-str-rome",
-                    "text": "Your war is close to the war as it was fought. In the year of Sentinum Samnium was beaten at Sentinum, among the Paeligni, at Tifernum and in the Stellate plains, and in your war Rome holds the field as well. No source tests it.",
+                    "text": "As it was fought, in the year of Sentinum, Samnium was beaten at Sentinum, among the Paeligni, at Tifernum and in the Stellate plains. In your war too, Rome holds the field. No source tests it.",
                     "cites": [
                       "Livy 10.31.12"
                     ],
@@ -278,7 +278,7 @@
                   "max": 4,
                   "block": {
                     "id": "end-str-samnium",
-                    "text": "Samnium is the stronger in the field. Livy's answer to such a strength is Rome's manpower: a census of 250,000, and ten legions raised almost from the city alone whenever the Latins revolted. Whether Samnium could outlast that, no source tests.",
+                    "text": "Against a Samnium stronger in the field stands Rome's manpower. In that age the census counted 250,000, and whenever the Latin allies revolted ten legions were raised almost from the city alone. Livy sets these numbers against Alexander. Whether Samnium could outlast them, no source tests.",
                     "cites": [
                       "Livy 9.19.1–2"
                     ],
@@ -291,7 +291,7 @@
                   "max": 1,
                   "block": {
                     "id": "end-italy-rome",
-                    "text": "Italy holds with Rome. As it was fought, after the Aequi were crushed in 304, the Marrucini, Marsi, Paeligni and Frentani sent to Rome for peace and friendship and were given treaties. In your war Italy comes no closer to Samnium. No source tests it.",
+                    "text": "In 304, after the Aequi were crushed, the Marrucini, Marsi, Paeligni and Frentani sent to Rome for peace and friendship and were given treaties. In your war Italy stays where those four peoples stood. No source tests it.",
                     "cites": [
                       "Livy 9.45.17–18"
                     ],
@@ -304,7 +304,7 @@
                   "max": 2,
                   "block": {
                     "id": "end-italy-waver",
-                    "text": "Italy wavers. In 296 word reached Rome that Etruria was roused to arms, the Umbrians were being called to revolt, and the Gauls courted at a huge price. In your war the price is still being asked. What it would buy, no source tests.",
+                    "text": "In 296 word reached Rome that Etruria was roused to arms, the Umbrians were being called to revolt, and the Gauls courted at a huge price. In your war the offers are still being made. What they would buy, no source tests.",
                     "cites": [
                       "Livy 10.21.2"
                     ],
@@ -317,7 +317,7 @@
                   "max": 4,
                   "block": {
                     "id": "end-italy-samnium",
-                    "text": "Italy rises with Samnium: the four peoples of Sentinum, with the Etruscans and Umbrians on the field as well as in the camps. Livy judged that with them present the first clash would have gone against Rome. No source tests the rest.",
+                    "text": "The nearer Italy comes to Samnium, the nearer your war comes to a league of four peoples at Sentinum with the Etruscans and Umbrians at the battle, where as it was fought they were absent. Livy judged the first clash so even that with them there Rome would have suffered a defeat. No source tests the rest.",
                     "cites": [
                       "Livy 10.21.11–12",
                       "Livy 10.27.11"
@@ -331,7 +331,7 @@
                   "max": 1,
                   "block": {
                     "id": "end-anger-cool",
-                    "text": "Rome is cool. Even so, in 304 it gave back the old treaty only after a consul had crossed Samnium with an army and found it at peace. A cool Rome still looks before it trusts. No source tests it.",
+                    "text": "Even so, in 304 Rome gave back the old treaty only after a consul had crossed Samnium with an army and found it at peace. A Rome that has cooled still looks before it trusts. No source tests it.",
                     "cites": [
                       "Livy 9.45.3–4"
                     ],
@@ -344,7 +344,7 @@
                   "max": 2,
                   "block": {
                     "id": "end-anger-wary",
-                    "text": "Rome is wary. Its answer to Samnite envoys in 304 was the wary one: Samnium had often asked for peace while preparing war, words had been empty, and things must now stand on deeds. What it would answer in your war, no source tests.",
+                    "text": "Rome's answer to Samnite envoys in 304 was the wary one: Samnium had often asked for peace while preparing war, words had been empty, and things must now stand on deeds. What it would answer in your war, no source tests.",
                     "cites": [
                       "Livy 9.45.2"
                     ],
@@ -357,7 +357,7 @@
                   "max": 4,
                   "block": {
                     "id": "end-anger-hot",
-                    "text": "Rome is angry. In 304 it showed what that meant to a people that refused it: thirty-one towns of the Aequi taken in fifty days by Livy's count, forty in Diodorus'. Livy has most of them razed and burned, and the name of the Aequi nearly wiped out. Whether Rome would have treated Samnium so, no source tests.",
+                    "text": "In 304 Rome showed what its anger meant to a people that had sided with Samnium and rebuffed its fetiales: thirty-one towns of the Aequi taken in fifty days by Livy's count, forty in Diodorus'. Livy has most of them razed and burned, and the name of the Aequi nearly wiped out. Whether Rome would have treated Samnium so, no source tests.",
                     "cites": [
                       "Livy 9.45.5–8",
                       "Livy 9.45.17",
@@ -367,6 +367,14 @@
                   }
                 }
               ],
+              "near": {
+                "id": "end-near",
+                "text": "Your war ends close to the war as it was fought: no standing lies more than a step from where the war as fought left it. Samnium is left as Livy describes it after Sentinum, beaten and still unwilling to give up the war.",
+                "cites": [
+                  "Livy 10.31.14"
+                ],
+                "confidence": "counterfactual"
+              },
               "verdicts": [
                 {
                   "when": [
@@ -383,7 +391,7 @@
                   ],
                   "block": {
                     "id": "end-v-alone",
-                    "text": "Your war ends close to where it was fought: Samnium fights on alone, beaten and unwilling to stop.",
+                    "text": "Italy does not rise for Samnium, and Samnium fights on without it. Livy's Samnites after Sentinum could stand neither on their own strength nor on another's, and still would not give up the war. Whether yours would, no source tests.",
                     "cites": [
                       "Livy 10.31.14"
                     ],
@@ -462,7 +470,7 @@
               "verified": {
                 "by": "checker agent",
                 "date": "2026-12-19",
-                "notes": "Every block checked in two passes against Livy (Perseus Latin, Roberts 1912) and Diodorus 20.101.5 (Perseus Greek). The Latin of 9.17.2 corrects the digital edition's 'bellatum bellatumn' to 'bellatum'. Roberts numbers 10.31.14 as 10.31.13; cites follow the Latin. Fixes: Livy's judgement at 10.27.11 hedged as his; the report of 296 given as word reaching Rome (10.21.2); the razing of the Aequian towns given as Livy's, beside Diodorus' forty; the Cannae verdict keeps to what 22.61.10-13 says."
+                "notes": "Rewording (19 Dec 2026, after the live check): each line now fits every step in its band; the judgement that calls his war close to history shows only when every standing ends within a step of the war as fought (end-near). Checker re-verified the ten reworded blocks; fixes: Rome's census figures given as set against Alexander, not a Samnium; the Etruscans and Umbrians marked absent from Sentinum as it was fought; 'alone' dropped from the verdict, since Livy has Samnium's allies in the same fortune. Every block checked in two passes against Livy (Perseus Latin, Roberts 1912) and Diodorus 20.101.5 (Perseus Greek). The Latin of 9.17.2 corrects the digital edition's 'bellatum bellatumn' to 'bellatum'. Roberts numbers 10.31.14 as 10.31.13; cites follow the Latin. Fixes: Livy's judgement at 10.27.11 hedged as his; the report of 296 given as word reaching Rome (10.21.2); the razing of the Aequian towns given as Livy's, beside Diodorus' forty; the Cannae verdict keeps to what 22.61.10-13 says."
               }
             }
           }

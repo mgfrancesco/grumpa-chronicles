@@ -164,11 +164,12 @@ The campaign ledger may end with `"ending"`, his war's ending, shown after the l
   "title": "Your war after Sentinum",
   "opening": [<block>…],
   "lines": [{ "standing": "strength", "min": 3, "max": 4, "block": <block> }],
-  "verdicts": [{ "when": [{ "standing": "strength", "min": 3 }, { "standing": "italy", "max": 2 }], "block": <block> }]
+  "verdicts": [{ "when": [{ "standing": "strength", "min": 3 }, { "standing": "italy", "max": 2 }], "block": <block> }],
+  "near": <block>
 }
 ```
 
-`opening` blocks frame the question and say what happened, and may be attested. For each standing, `lines` cover every step 0 to 4 exactly once; the line for where his war ends is shown under the standing's name. `verdicts` cover every combination of the standings they name exactly once, and are shown as "Our judgement". Every line and verdict is `counterfactual`.
+`opening` blocks frame the question and say what happened, and may be attested. For each standing, `lines` cover every step 0 to 4 exactly once; the line for where his war ends is shown under the standing's name. `verdicts` cover every combination of the standings they name exactly once, and are shown as "Our judgement". Each standing's name shows where it ended in his war and as it was fought. `near`, if given, replaces the verdict when every standing in his war ends within one step of the war as it was fought; it is the only judgement that may call his war close to history. Every line, verdict and `near` block is `counterfactual`, and a line's text must fit every step it covers.
 
 ### Transition
 

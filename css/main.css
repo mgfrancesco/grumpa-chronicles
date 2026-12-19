@@ -457,6 +457,12 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 /* His war's ending, after the last scene: one line per standing, then our judgement. */
 .ledger.ending { margin-top: 12px; }
 .lg-end-name { margin: 14px 0 2px !important; }
+/* Two or more notes fold on a phone, so the story starts on the first screen. */
+.lg-notes-narrow { display: none; }
+@media (max-width: 600px) {
+  .lg-notes-wide { display: none; }
+  .lg-notes-narrow { display: block; }
+}
 /* The start panel is compact: one line per standing, the rest folded. */
 .ledger.start { padding-bottom: 8px; }
 .lg-row.compact { margin: 8px 0 12px; }
