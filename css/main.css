@@ -475,3 +475,17 @@ textarea { width: 100%; font: inherit; font-size: 1em; padding: 10px; border: 1p
 .lg-fold { margin: 8px 0 4px; background: var(--paper); }
 .lg-fold summary { min-height: 48px; }
 .lg-fold-body { padding: 0 14px 6px; }
+
+/* First-time tips: a dark note set into the page, closed with "Got it" */
+.tip {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px 14px;
+  margin: 12px 0; padding: 12px 12px 12px 18px; border-radius: 12px;
+  background: #241d18; color: #f6f0e2;
+}
+.tip p { margin: 0; flex: 1 1 14em; }
+.tip-label { color: #e0cfa9; font-variant: small-caps; letter-spacing: .06em; }
+.tip .tip-ok { margin: 0; min-height: 48px; background: transparent; color: #f6f0e2; border-color: #b89f78; }
+.intro p { max-width: 34em; }
+.intro .help-link { display: inline-flex; align-items: center; min-height: 48px; }
+.check { display: inline-flex; align-items: center; gap: 14px; min-height: 52px; cursor: pointer; }
+.check input { width: 28px; height: 28px; margin: 0; accent-color: var(--accent); }
