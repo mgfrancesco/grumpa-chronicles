@@ -392,6 +392,33 @@ function pairLines(lg, mine, theirs) {
 const lgFold = (key, title, body) => `<details class="card-fold lg-fold" data-card="${key}" ${OPEN_CARDS.has(key) ? 'open' : ''}>
   <summary>${esc(title)}</summary><div class="lg-fold-body">${body}</div></details>`;
 
+// Notes keyed on a later scene's counsel come first: the most recent way his war parted from the war as fought.
+function noteOrder(lg, notes) {
+  const ids = ledgerScenes(lg.c);
+  const at = (n) => (n.when && n.when.chose ? ids.indexOf(n.when.chose.scene) : -1);
+  return notes.map((n, i) => [n, i]).sort((a, b) => at(b[0]) - at(a[0]) || a[1] - b[1]).map((x) => x[0]);
+}
+
+// After the last scene: his war's ending, from where the standings land. Shown only once that scene is done.
+const inRange = (w, v) => (w.min == null || v >= w.min) && (w.max == null || v <= w.max);
+function ledgerEnding(lg, sid) {
+  const E = lg.c.ledger.ending;
+  if (!E) return '';
+  const his = track(lg, 'his', { scene: sid, at: 'end' });
+  const sc = { id: sid };
+  const lines = lg.c.ledger.standings.map((s) => {
+    const v = his.values[s.id];
+    const l = E.lines.find((x) => x.standing === s.id && inRange(x, v));
+    return l ? `<p class="lg-end-name"><span class="lg-name">${esc(s.title)}</span>: ${esc(s.words[v])}.</p>${renderBlock(sc, l.block)}` : '';
+  }).join('');
+  const verdict = E.verdicts.find((x) => x.when.every((w) => inRange(w, his.values[w.standing])));
+  return `<section class="ledger ending" data-scene="${sid}" aria-label="${esc(E.title)}">
+    <h3 class="speaker">${esc(E.title)}</h3>
+    ${E.opening.map((b) => renderBlock(sc, b)).join('')}
+    ${lines}
+    ${verdict ? `<p class="eyebrow">Our judgement</p>${renderBlock(sc, verdict.block)}` : ''}</section>`;
+}
+
 // At the start of a scene: where both wars stand, kept short so the story starts on the first screen.
 function ledgerStartPanel(lg, sc) {
   const stop = { scene: sc.id, at: 'start' };
@@ -400,12 +427,13 @@ function ledgerStartPanel(lg, sc) {
   const first = ledgerScenes(lg.c)[0] === sc.id;
   const differ = differences(lg.c, his, fought).length > 0;
   const lines = pairLines(lg, his.log.filter((e) => e.scene === sc.id), fought.log.filter((e) => e.scene === sc.id));
-  const notes = ((sc.ledger && sc.ledger.notes) || []).filter((n) => meets(n.when, his));
+  const notes = noteOrder(lg, ((sc.ledger && sc.ledger.notes) || []).filter((n) => meets(n.when, his)));
   return `<section class="ledger start" data-scene="${sc.id}" aria-label="Where the war stands">
     <h3 class="speaker">Where the war stands</h3>
     ${first ? '<p class="lg-intro">Three standings carry from scene to scene. Your counsel moves them in your war; what was done moves them in the war as it was fought.</p>' : ''}
     ${differ ? LG_KEY : ''}${ledgerRows(lg, his, fought, first, true)}
-    ${notes.map((b) => renderBlock(sc, b)).join('')}
+    ${notes.slice(0, 2).map((b) => renderBlock(sc, b)).join('')}
+    ${notes.length > 2 ? lgFold(`lg-notes-${sc.id}`, 'How your war differs', notes.slice(2).map((b) => renderBlock(sc, b)).join('')) : ''}
     ${lines ? lgFold(`lg-since-${sc.id}`, 'What moved since the last scene', lines) : ''}
     ${first ? lgFold('lg-how', 'How the standings work', '<p>Each standing has five steps. Your counsel moves it in your war, and what was done moves it in the war as it was fought. The scenes themselves are always played as they were fought; only the standings follow your counsel. Every move has its passage behind the †; a move that follows counsel not taken is marked Counterfactual.</p>') : ''}
   </section>`;
@@ -457,11 +485,11 @@ function ledgerEndPanel(lg, sc) {
     reckoning = (diffs.length
       ? `<p>Where your war and the war as it was fought part:</p>${diffs.map((s) => `<p class="lg-what">${esc(s.title)}: in your war ${esc(s.words[his.values[s.id]])}; as it was fought, ${esc(s.words[fought.values[s.id]])}.</p>`).join('')}`
       : '<p>Your war ends where the war as it was fought ends.</p>')
-      + '<p class="quiet">The standings stop here for now. The later scenes do not carry them yet.</p>';
+      + (lg.c.ledger.ending ? '' : '<p class="quiet">The standings stop here for now. The later scenes do not carry them yet.</p>');
   }
   return `<section class="ledger end" data-scene="${sc.id}" aria-label="Where the war stands now">
     <h3 class="speaker">${last ? 'Your war and the war as it was fought' : 'Where the war stands now'}</h3>
-    ${LG_KEY}${ledgerRows(lg, his, fought)}${reckoning}</section>`;
+    ${LG_KEY}${ledgerRows(lg, his, fought)}${reckoning}</section>${last ? ledgerEnding(lg, sc.id) : ''}`;
 }
 
 function ledgerCampaignPanel(lg, st) {
@@ -472,7 +500,8 @@ function ledgerCampaignPanel(lg, st) {
   return `<section class="ledger" data-scene="${ids[0]}" aria-label="Where the war stands">
     <h2>Where the war stands ${esc(title)}</h2>
     ${LG_KEY}${ledgerRows(lg, track(lg, 'his', at), track(lg, 'fought', at), !done.length)}
-    <p class="quiet">Worked out from your counsel below. A decision you have not answered counts as what was done.</p></section>`;
+    <p class="quiet">Worked out from your counsel below. A decision you have not answered counts as what was done.</p></section>
+    ${done.includes(ids[ids.length - 1]) ? ledgerEnding(lg, ids[ids.length - 1]) : ''}`;
 }
 
 // ---------- scene player ----------
@@ -1022,6 +1051,10 @@ function findBlock(sc, id) {
   if (L) {
     const s = L.standings.find((x) => x.why && x.why.id === id); if (s) return s.why;
     if (L.drift && L.drift.why && L.drift.why.id === id) return L.drift.why;
+    if (L.ending) {
+      const E = L.ending;
+      const b = walk([...E.opening, ...E.lines.map((x) => x.block), ...E.verdicts.map((x) => x.block)]); if (b) return b;
+    }
   }
   for (const c of sc.cards || []) { const b = walk(c.blocks); if (b) return b; }
   if (sc.transition) { const b = walk([sc.transition, sc.transition.route].filter(Boolean)); if (b) return b; }
